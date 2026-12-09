@@ -140,13 +140,29 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 
 | Fecha | Persona | Fase | Modelo | Versión | Cambio | QWK OOF |
 |---|---|---|---|---|---|---|
-| | Kevin | Baseline | Random Forest | v1 | — | |
+| 2026-12-09 | Kevin | Baseline | Random Forest | v1 | todas (00 + 01) + TE, 600 árboles, leaf=8, max_features=0.33 | **0.4208** |
 | | | Baseline | Regresión Logística | v1 | — | |
 | | | Final | LightGBM | | | |
 | | | Final | CatBoost | | | |
 | | | Final | XGBoost | | | |
 | | | Final | Red neuronal | | | |
 | | | Ensamble | — | | | |
+
+#### Detalle: Random Forest (`02_rf`, v1)
+
+RMSE OOF 1.0601 · QWK por fold 0.4212 ± 0.0277 (de 0.3849 a 0.4597) · 283 features.
+
+Ablación (mismo RF, mismos folds):
+
+| Features | Target encoding | Nº features | RMSE OOF | QWK OOF |
+|---|---|---|---|---|
+| 00 | no | 171 | 1.0676 | 0.4069 |
+| 00 + 01 | no | 283 | 1.0601 | 0.4213 |
+| 00 + 01 | sí (versión anotada) | 283 | 1.0601 | 0.4208 |
+
+- Las features del 01 suman **+0.014 de QWK** y se llevan el 52% de la importancia total del RF.
+- El target encoding de raza, estado y colores **no aporta** (0.4213 sin vs. 0.4208 con): el RF ya aprovecha los frequency encodings y agregados por raza del 00.
+- Los umbrales optimizados quedaron muy juntos (0.33 / 2.21 / 2.50 / 2.86): el RF predice valores comprimidos hacia el centro, típico de un promedio de árboles.
 
 ---
 
