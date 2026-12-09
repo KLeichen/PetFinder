@@ -144,10 +144,10 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 | 2026-12-09 | Santi | Baseline | Regresión Logística | v1 | — | 0.4248 | 0.39848 |
 | 2026-12-09 | Pia | Final | LightGBM | v1 | Regresión, hiperparámetros de la plantilla, sin features propias (QWK por fold 0.408–0.483) | 0.4435 | 0.42647 |
 | 2026-12-09 | Pia | Final | LightGBM | v2 | 5 semillas, más regularización (31 hojas), Breed1/Breed2/State numéricas, selección de features dentro de cada fold (~205 de 283); RMSE 1.0415 (QWK por fold 0.430–0.495) | 0.4490 | 0.41232 |
-| 2026-12-09 | Candelaria | Final | CatBoost | v1 | Regresión RMSE, CPU, lr 0.03, depth 6, sin features propias (QWK por fold 0.416–0.489) | 0.4468 | |
+| 2026-12-09 | Candelaria | Final | CatBoost | v1 | Regresión RMSE, CPU, lr 0.03, depth 6, sin features propias (QWK por fold 0.416–0.489) | 0.4468 || 0.41816 |
 | 2026-12-09 | Candelaria | Final | CatBoost | v2 | 3 semillas + `Description` como text feature nativa, GPU, mismos hiperparámetros que v1. QWK peor que v1 (baja en 3 de 5 folds; QWK por fold 0.395–0.470), pero el RMSE OOF queda igual (1.0427 vs 1.0431): la caída viene sobre todo del umbral entre las clases 1 y 2. El texto queda 1º en importancia sin mejorar la predicción. Se sigue usando la v1 | 0.4393 | |
 | 2026-12-09 | Pia | Final | XGBoost | v1 | Regresión, hiperparámetros de la plantilla (depth 7, lr 0.01), sin features propias; RMSE 1.0482 (QWK por fold 0.402–0.460) | 0.4343 | |
-| 2026-12-09 | Candelaria | Final | Red neuronal | v1 | MLP en PyTorch (512-256-64, dropout 0.3), embeddings para categóricas, QuantileTransformer en numéricas, 3 semillas, CPU; RMSE 1.0457 (QWK por fold 0.408–0.476). Sobreajusta rápido: mejor época entre la 1 y la 4 | 0.4438 | |
+| 2026-12-09 | Candelaria | Final | Red neuronal | v1 | MLP en PyTorch (512-256-64, dropout 0.3), embeddings para categóricas, QuantileTransformer en numéricas, 3 semillas, CPU; RMSE 1.0457 (QWK por fold 0.408–0.476). Sobreajusta rápido: mejor época entre la 1 y la 4 | 0.4438 || 0.40973 |
 | 2026-12-09 | Candelaria | Final | Red neuronal | v2 | Más regularización: red 256-128, dropout 0.5, lr 3e-4, weight decay 1e-2, lotes de 512, paciencia 12; GPU. Ya no sobreajusta (mejor época 8–27, promedio 16) y baja el RMSE a 1.0442, pero el QWK queda empatado con v1 (QWK por fold 0.415–0.480; sube en 2 de 5) | 0.4414 | |
 | | | Ensamble | — | | | | |
 
