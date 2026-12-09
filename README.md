@@ -141,7 +141,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 | Fecha | Persona | Fase | Modelo | Versión | Cambio | QWK OOF |
 |---|---|---|---|---|---|---|
 | | Kevin | Baseline | Random Forest | v1 | — | |
-| | Santi | Baseline | Regresión Logística | v1 | — | |
+| 2026-12-09 | Santi | Baseline | Regresión Logística | v1 | — | 0.4248 |
 | | Pia | Final | LightGBM | | | |
 | | Candelaria | Final | CatBoost | | | |
 | | | Final | XGBoost | | | |
