@@ -143,7 +143,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 | | Kevin | Baseline | Random Forest | v1 | — | |
 | 2026-12-09 | Santi | Baseline | Regresión Logística | v1 | — | 0.4248 |
 | | Pia | Final | LightGBM | | | |
-| | Candelaria | Final | CatBoost | | | |
+| 2026-12-09 | Candelaria | Final | CatBoost | v1 | Regresión RMSE, CPU, lr 0.03, depth 6, sin features propias (QWK por fold 0.416–0.489) | 0.4468 |
 | | | Final | XGBoost | | | |
 | | | Final | Red neuronal | | | |
 | | | Ensamble | — | | | |
