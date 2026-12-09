@@ -32,7 +32,7 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 | `03_lgbm.ipynb` (copia de `xx_modelo_PLANTILLA`) | Pia | Modelo 1: LightGBM | `oof_lgbm.csv`, `test_lgbm.csv` |
 | `03_catboost.ipynb` (copia de `xx_modelo_PLANTILLA`) | Candelaria | Modelo 2: CatBoost | `oof_catboost.csv`, `test_catboost.csv` |
 | `03_xgb.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona C | Modelo 3: XGBoost | `oof_xgb.csv`, `test_xgb.csv` |
-| `03_nn.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona D | Modelo 4: Red neuronal | `oof_nn.csv`, `test_nn.csv` |
+| `03_nn.ipynb` (copia de `xx_modelo_PLANTILLA`) | Candelaria | Modelo 4: Red neuronal | `oof_nn.csv`, `test_nn.csv` |
 | `04_ensamble.ipynb` (copia de `xx_ensamble`) | Cualquiera, al final | Combina los 4 modelos | `submission.csv` |
 
 ### Plantillas (`xx_`): no se tocan
@@ -147,7 +147,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 | 2026-12-09 | Candelaria | Final | CatBoost | v1 | Regresión RMSE, CPU, lr 0.03, depth 6, sin features propias (QWK por fold 0.416–0.489) | 0.4468 | |
 | 2026-12-09 | Candelaria | Final | CatBoost | v2 | 3 semillas + `Description` como text feature nativa, GPU, mismos hiperparámetros que v1. Peor que v1: el texto queda 1º en importancia pero sobreajusta (QWK por fold 0.395–0.470; baja en 3 de 5). Se sigue usando la v1 | 0.4393 | |
 | | | Final | XGBoost | | | | |
-| | | Final | Red neuronal | | | | |
+| | Candelaria | Final | Red neuronal | | | | |
 | | | Ensamble | — | | | | |
 
 #### Detalle: Random Forest (`02_rf`, v1)
