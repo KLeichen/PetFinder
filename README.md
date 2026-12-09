@@ -27,13 +27,25 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 |---|---|---|---|
 | `00_preprocesamiento.ipynb` | 1 persona | Limpieza, features base (tabulares, texto, sentiment, metadata de imágenes) y folds | `train_features.parquet`, `test_features.parquet`, `feature_list.json`, `feature_dictionary.md`, `utils.py` |
 | `01_preprocesamiento.ipynb` | 1 persona | Lee el 00 y suma calidad de imagen, embeddings de imagen y texto, duplicados y features relativas | `train_features_v1.parquet`, `test_features_v1.parquet`, `feature_list_v1.json`, `feature_dictionary_v1.md`, `utils.py`, `emb_img.npz`, `emb_txt.npz` |
-| `02_modelo_PLANTILLA.ipynb` → **Random Forest** | Baseline (a definir quién) | Baseline 1 | `oof_rf.csv`, `test_rf.csv` |
-| `02_modelo_PLANTILLA.ipynb` → **Regresión Logística** | Baseline (a definir quién) | Baseline 2 | `oof_logreg.csv`, `test_logreg.csv` |
-| `02_modelo_PLANTILLA.ipynb` → **LightGBM** | Persona A | Modelo 1 | `oof_lgbm.csv`, `test_lgbm.csv` |
-| `02_modelo_PLANTILLA.ipynb` → **CatBoost** | Persona B | Modelo 2 | `oof_catboost.csv`, `test_catboost.csv` |
-| `02_modelo_PLANTILLA.ipynb` → **XGBoost** | Persona C | Modelo 3 | `oof_xgb.csv`, `test_xgb.csv` |
-| `02_modelo_PLANTILLA.ipynb` → **Red neuronal** | Persona D | Modelo 4 | `oof_nn.csv`, `test_nn.csv` |
-| `03_ensamble.ipynb` | Cualquiera, al final | Combina los 4 modelos | `submission.csv` |
+| `02_rf.ipynb` (copia de `xx_modelo_PLANTILLA`) | Baseline (a definir quién) | Baseline 1: Random Forest | `oof_rf.csv`, `test_rf.csv` |
+| `02_logreg.ipynb` (copia de `xx_modelo_PLANTILLA`) | Baseline (a definir quién) | Baseline 2: Regresión Logística | `oof_logreg.csv`, `test_logreg.csv` |
+| `02_lgbm.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona A | Modelo 1: LightGBM | `oof_lgbm.csv`, `test_lgbm.csv` |
+| `02_catboost.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona B | Modelo 2: CatBoost | `oof_catboost.csv`, `test_catboost.csv` |
+| `02_xgb.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona C | Modelo 3: XGBoost | `oof_xgb.csv`, `test_xgb.csv` |
+| `02_nn.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona D | Modelo 4: Red neuronal | `oof_nn.csv`, `test_nn.csv` |
+| `03_ensamble.ipynb` (copia de `xx_ensamble`) | Cualquiera, al final | Combina los 4 modelos | `submission.csv` |
+
+### Plantillas (`xx_`): no se tocan
+
+| Plantilla | Se copia como |
+|---|---|
+| `xx_modelo_PLANTILLA.ipynb` | `02_<modelo>.ipynb`, una copia por modelo: `02_rf`, `02_logreg`, `02_lgbm`, `02_catboost`, `02_xgb`, `02_nn` |
+| `xx_ensamble.ipynb` | `03_ensamble.ipynb` |
+
+- Los archivos `xx_` son **esquemas**: **no se editan** ni en Kaggle ni en el repo. Garantizan que todos los modelos carguen los datos, validen y guarden igual, así se pueden comparar y ensamblar.
+- Cada modelo se trabaja **por separado, en su propia copia**: misma estructura que la plantilla, más los cambios propios en las secciones marcadas con ✏️ (features propias, hiperparámetros, el modelo en sí).
+- Las secciones marcadas "no tocar" (carga, validación cruzada, umbrales, guardado) quedan igual que en la plantilla en todas las copias.
+- Si hace falta cambiar algo para todos (por ejemplo, cómo se carga el input), se acuerda con el equipo, se cambia la plantilla `xx_` y cada uno actualiza su copia.
 
 Los modelos (02) y el ensamble (03) **solo necesitan el output del 01**: el 01 ya trae todas las features del 00 más las nuevas, la columna `fold` y `utils.py`.
 
@@ -71,7 +83,7 @@ competencia ──► 00 Preproc. base ──► 01 Preproc. avanzado ─┬─�
 ### 2. Baselines: Random Forest y Regresión Logística
 Se hacen con la **misma plantilla** que los modelos finales, así el QWK se mide igual y se puede comparar.
 
-1. **Import Notebook** → subir `02_modelo_PLANTILLA.ipynb`, renombrarlo `02 · Baseline RF` (y otra copia `02 · Baseline LogReg`).
+1. **Import Notebook** → subir `xx_modelo_PLANTILLA.ipynb` y guardar la copia como `02_rf` (y otra copia aparte como `02_logreg`).
 2. **Add Input → Notebook Output** → elegir el notebook **01**.
 3. En la sección 1 poner `MODELO = 'rf'` o `MODELO = 'logreg'`. No hace falta tocar nada más.
 4. **Save & Run All** y anotar el QWK OOF en la tabla.
@@ -84,7 +96,7 @@ Cómo están armados:
 Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los muestra como referencia pero **no los mezcla** con los modelos finales.
 
 ### 3. Modelos finales (cada uno el suyo)
-1. **Import Notebook** → subir `02_modelo_PLANTILLA.ipynb` y renombrarlo, por ejemplo `02 · LightGBM`.
+1. **Import Notebook** → subir `xx_modelo_PLANTILLA.ipynb` y guardar la copia como `02_<modelo>` (por ejemplo `02_lgbm`). Cada persona trabaja solo en su copia.
 2. **Add Input → Notebook Output** → elegir el notebook **01**.
 3. En la sección 1 cambiar `MODELO = '...'` por `'lgbm'`, `'catboost'`, `'xgb'` o `'nn'`.
 4. Tocar **solo las secciones marcadas con ✏️**:
@@ -96,7 +108,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 > La red neuronal no está implementada en la plantilla: la persona D tiene que completar la rama `else` de `train_fold`, que debe devolver predicciones **continuas** para valid y test. Si quiere usar los embeddings completos (sin PCA), están en `emb_img.npz` y `emb_txt.npz` del output del 01, alineados por `PetID`.
 
 ### 4. Ensamble (al final)
-1. **Import Notebook** → subir `03_ensamble.ipynb`.
+1. **Import Notebook** → subir `xx_ensamble.ipynb` y guardar la copia como `03_ensamble`.
 2. **Add Input → Notebook Output** → agregar el **01**, los **cuatro modelos finales** y (opcional) los **dos baselines**.
 3. Correr. El notebook muestra:
    - el QWK de cada modelo, con los baselines marcados como `(baseline)` para comparar,
@@ -106,9 +118,9 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 
 ---
 
-## Reglas comunes (ya están en la plantilla, no cambiarlas)
+## Reglas comunes (ya están en la plantilla `xx_modelo_PLANTILLA`, no cambiarlas en las copias)
 
-- **Mismos folds para todos:** la columna `fold` se genera **una sola vez en el 00** con `StratifiedGroupKFold(5)` agrupando por `RescuerID` y estratificando por `AdoptionSpeed` (semilla 42). El 01 la conserva sin cambios y la plantilla 02 la usa tal cual. Se agrupa por rescatista para que un mismo rescatista no quede en train y valid a la vez (eso inflaría el score), y se estratifica porque la clase 0 es muy chica.
+- **Mismos folds para todos:** la columna `fold` se genera **una sola vez en el 00** con `StratifiedGroupKFold(5)` agrupando por `RescuerID` y estratificando por `AdoptionSpeed` (semilla 42). El 01 la conserva sin cambios y todas las copias de la plantilla la usan tal cual. Se agrupa por rescatista para que un mismo rescatista no quede en train y valid a la vez (eso inflaría el score), y se estratifica porque la clase 0 es muy chica.
 - **Misma semilla:** `SEED = 42`.
 - **Regresión, no clasificación:** cada modelo predice un valor continuo; después se buscan los **umbrales** que maximizan el QWK para convertirlo a clases 0–4.
 - **Formato de salida:** `oof_<modelo>.csv` y `test_<modelo>.csv`, con las columnas `PetID, pred`. El ensamble los encuentra por nombre: no cambiar el formato.
@@ -119,8 +131,8 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 
 - **Versiones con mensaje claro:** *Save Version* → por ejemplo `v3: agrego TF-IDF de Description`.
 - **Si cambia el 00 o el 01** (nueva feature común), avisar al grupo. Si cambia el 00, hay que volver a correr el 01; en los dos casos, cada uno tiene que volver a correr su 02 para tomar la versión nueva del input.
-- **Features que sirven solo a un modelo** van en la sección 3 de ese modelo, no en el 01.
-- **GitHub:** el código vive en Kaggle. Cuando una versión funcione, descargarla (*File → Download Notebook*) y subirla acá con un commit que diga qué cambió. Cada uno toca solo su notebook, así no hay conflictos de merge.
+- **Features que sirven solo a un modelo** van en la sección 3 de la copia de ese modelo (`02_<modelo>.ipynb`), no en el 01 ni en la plantilla.
+- **GitHub:** el código vive en Kaggle. Cuando una versión funcione, descargarla (*File → Download Notebook*) y subirla acá como `02_<modelo>.ipynb` (o `03_ensamble.ipynb`) con un commit que diga qué cambió. Cada uno toca solo su copia y nadie toca los `xx_`, así no hay conflictos de merge.
 
 ### Tabla de resultados
 
