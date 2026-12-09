@@ -10,14 +10,14 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 
 ## Fases del trabajo
 
-| Fase | Qué se hace | Modelos | Para qué sirve |
-|---|---|---|---|
-| **0 · Preprocesamiento** | Dos notebooks comunes: 00 (features base + folds) y 01 (features avanzadas) | — | Que todos trabajen sobre los mismos datos y los mismos folds |
-| **1 · Baselines** | Modelos simples | Random Forest (`rf`) y Regresión Logística (`logreg`) | Tener un piso de QWK: cualquier modelo final tiene que superarlo |
-| **2 · Modelos finales** | Un modelo por persona | LightGBM, CatBoost, XGBoost, Red neuronal | Buscar el mejor score |
-| **3 · Ensamble** | Combinar los 4 modelos finales | — | La submission final |
+| Fase | Notebooks | Qué se hace | Modelos | Para qué sirve |
+|---|---|---|---|---|
+| **Preprocesamiento** | `00`, `01` | Dos notebooks comunes: 00 (features base + folds) y 01 (features avanzadas) | — | Que todos trabajen sobre los mismos datos y los mismos folds |
+| **Baselines** | `02_*` | Modelos simples | Random Forest (`rf`) y Regresión Logística (`logreg`) | Tener un piso de QWK: cualquier modelo final tiene que superarlo |
+| **Modelos finales** | `03_*` | Un modelo por persona | LightGBM, CatBoost, XGBoost, Red neuronal | Buscar el mejor score |
+| **Ensamble** | `04_ensamble` | Combinar los 4 modelos finales | — | La submission final |
 
-**No arrancar la fase 2 hasta que los dos baselines tengan su QWK anotado en la tabla.**
+**No arrancar los modelos finales (03) hasta que los dos baselines (02) tengan su QWK anotado en la tabla.**
 
 ---
 
@@ -29,33 +29,33 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 | `01_preprocesamiento.ipynb` | 1 persona | Lee el 00 y suma calidad de imagen, embeddings de imagen y texto, duplicados y features relativas | `train_features_v1.parquet`, `test_features_v1.parquet`, `feature_list_v1.json`, `feature_dictionary_v1.md`, `utils.py`, `emb_img.npz`, `emb_txt.npz` |
 | `02_rf.ipynb` (copia de `xx_modelo_PLANTILLA`) | Baseline (a definir quién) | Baseline 1: Random Forest | `oof_rf.csv`, `test_rf.csv` |
 | `02_logreg.ipynb` (copia de `xx_modelo_PLANTILLA`) | Baseline (a definir quién) | Baseline 2: Regresión Logística | `oof_logreg.csv`, `test_logreg.csv` |
-| `02_lgbm.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona A | Modelo 1: LightGBM | `oof_lgbm.csv`, `test_lgbm.csv` |
-| `02_catboost.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona B | Modelo 2: CatBoost | `oof_catboost.csv`, `test_catboost.csv` |
-| `02_xgb.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona C | Modelo 3: XGBoost | `oof_xgb.csv`, `test_xgb.csv` |
-| `02_nn.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona D | Modelo 4: Red neuronal | `oof_nn.csv`, `test_nn.csv` |
-| `03_ensamble.ipynb` (copia de `xx_ensamble`) | Cualquiera, al final | Combina los 4 modelos | `submission.csv` |
+| `03_lgbm.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona A | Modelo 1: LightGBM | `oof_lgbm.csv`, `test_lgbm.csv` |
+| `03_catboost.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona B | Modelo 2: CatBoost | `oof_catboost.csv`, `test_catboost.csv` |
+| `03_xgb.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona C | Modelo 3: XGBoost | `oof_xgb.csv`, `test_xgb.csv` |
+| `03_nn.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona D | Modelo 4: Red neuronal | `oof_nn.csv`, `test_nn.csv` |
+| `04_ensamble.ipynb` (copia de `xx_ensamble`) | Cualquiera, al final | Combina los 4 modelos | `submission.csv` |
 
 ### Plantillas (`xx_`): no se tocan
 
 | Plantilla | Se copia como |
 |---|---|
-| `xx_modelo_PLANTILLA.ipynb` | `02_<modelo>.ipynb`, una copia por modelo: `02_rf`, `02_logreg`, `02_lgbm`, `02_catboost`, `02_xgb`, `02_nn` |
-| `xx_ensamble.ipynb` | `03_ensamble.ipynb` |
+| `xx_modelo_PLANTILLA.ipynb` | Una copia por modelo: baselines `02_rf`, `02_logreg`; modelos finales `03_lgbm`, `03_catboost`, `03_xgb`, `03_nn` |
+| `xx_ensamble.ipynb` | `04_ensamble.ipynb` |
 
 - Los archivos `xx_` son **esquemas**: **no se editan** ni en Kaggle ni en el repo. Garantizan que todos los modelos carguen los datos, validen y guarden igual, así se pueden comparar y ensamblar.
 - Cada modelo se trabaja **por separado, en su propia copia**: misma estructura que la plantilla, más los cambios propios en las secciones marcadas con ✏️ (features propias, hiperparámetros, el modelo en sí).
 - Las secciones marcadas "no tocar" (carga, validación cruzada, umbrales, guardado) quedan igual que en la plantilla en todas las copias.
 - Si hace falta cambiar algo para todos (por ejemplo, cómo se carga el input), se acuerda con el equipo, se cambia la plantilla `xx_` y cada uno actualiza su copia.
 
-Los modelos (02) y el ensamble (03) **solo necesitan el output del 01**: el 01 ya trae todas las features del 00 más las nuevas, la columna `fold` y `utils.py`.
+Los baselines (02), los modelos finales (03) y el ensamble (04) **solo necesitan el output del 01**: el 01 ya trae todas las features del 00 más las nuevas, la columna `fold` y `utils.py`.
 
 ```
 competencia ──► 00 Preproc. base ──► 01 Preproc. avanzado ─┬─► 02 Random Forest ──┐
      │                                   ▲                 ├─► 02 Reg. Logística ─┴─► referencia (NO entran al ensamble)
-     └── imágenes + Description ─────────┘                 ├─► 02 LightGBM ──┐
-                                                           ├─► 02 CatBoost ──┤
-                                                           ├─► 02 XGBoost  ──┼──► 03 Ensamble ──► submission.csv
-                                                           └─► 02 Red neur. ─┘
+     └── imágenes + Description ─────────┘                 ├─► 03 LightGBM ──┐
+                                                           ├─► 03 CatBoost ──┤
+                                                           ├─► 03 XGBoost  ──┼──► 04 Ensamble ──► submission.csv
+                                                           └─► 03 Red neur. ─┘
 ```
 
 **Chequeo rápido del 01** (LightGBM, mismos folds): QWK OOF 0.4296 solo con features del 00 → **0.4394** con las del 01 (RMSE 1.0527 → 1.0476).
@@ -78,7 +78,7 @@ competencia ──► 00 Preproc. base ──► 01 Preproc. avanzado ─┬─�
 2. **Add Input** → la **competencia** (lee las imágenes y `Description`) y el **output del 00** (*Notebook Output*).
 3. **Settings → Accelerator: GPU** e **Internet: On** (baja EfficientNet-B0 y MiniLM). Sin eso, los embeddings se saltean con un aviso y el resto corre igual. Los bloques pesados se prenden o apagan con los flags `RUN_*` del setup.
 4. **Save Version → Save & Run All** (unos 15–30 min con GPU).
-5. **Share** → agregar a los otros 3 con permiso **Can view**: todos los 02 y el 03 usan este output.
+5. **Share** → agregar a los otros 3 con permiso **Can view**: todos los 02, 03 y el 04 usan este output.
 
 ### 2. Baselines: Random Forest y Regresión Logística
 Se hacen con la **misma plantilla** que los modelos finales, así el QWK se mide igual y se puede comparar.
@@ -96,7 +96,7 @@ Cómo están armados:
 Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los muestra como referencia pero **no los mezcla** con los modelos finales.
 
 ### 3. Modelos finales (cada uno el suyo)
-1. **Import Notebook** → subir `xx_modelo_PLANTILLA.ipynb` y guardar la copia como `02_<modelo>` (por ejemplo `02_lgbm`). Cada persona trabaja solo en su copia.
+1. **Import Notebook** → subir `xx_modelo_PLANTILLA.ipynb` y guardar la copia como `03_<modelo>` (por ejemplo `03_lgbm`). Cada persona trabaja solo en su copia.
 2. **Add Input → Notebook Output** → elegir el notebook **01**.
 3. En la sección 1 cambiar `MODELO = '...'` por `'lgbm'`, `'catboost'`, `'xgb'` o `'nn'`.
 4. Tocar **solo las secciones marcadas con ✏️**:
@@ -108,7 +108,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 > La red neuronal no está implementada en la plantilla: la persona D tiene que completar la rama `else` de `train_fold`, que debe devolver predicciones **continuas** para valid y test. Si quiere usar los embeddings completos (sin PCA), están en `emb_img.npz` y `emb_txt.npz` del output del 01, alineados por `PetID`.
 
 ### 4. Ensamble (al final)
-1. **Import Notebook** → subir `xx_ensamble.ipynb` y guardar la copia como `03_ensamble`.
+1. **Import Notebook** → subir `xx_ensamble.ipynb` y guardar la copia como `04_ensamble`.
 2. **Add Input → Notebook Output** → agregar el **01**, los **cuatro modelos finales** y (opcional) los **dos baselines**.
 3. Correr. El notebook muestra:
    - el QWK de cada modelo, con los baselines marcados como `(baseline)` para comparar,
@@ -130,9 +130,9 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 ## Cómo trabajar sin pisarse
 
 - **Versiones con mensaje claro:** *Save Version* → por ejemplo `v3: agrego TF-IDF de Description`.
-- **Si cambia el 00 o el 01** (nueva feature común), avisar al grupo. Si cambia el 00, hay que volver a correr el 01; en los dos casos, cada uno tiene que volver a correr su 02 para tomar la versión nueva del input.
-- **Features que sirven solo a un modelo** van en la sección 3 de la copia de ese modelo (`02_<modelo>.ipynb`), no en el 01 ni en la plantilla.
-- **GitHub:** el código vive en Kaggle. Cuando una versión funcione, descargarla (*File → Download Notebook*) y subirla acá como `02_<modelo>.ipynb` (o `03_ensamble.ipynb`) con un commit que diga qué cambió. Cada uno toca solo su copia y nadie toca los `xx_`, así no hay conflictos de merge.
+- **Si cambia el 00 o el 01** (nueva feature común), avisar al grupo. Si cambia el 00, hay que volver a correr el 01; en los dos casos, cada uno tiene que volver a correr su 02 o 03 para tomar la versión nueva del input.
+- **Features que sirven solo a un modelo** van en la sección 3 de la copia de ese modelo (`02_<modelo>.ipynb` o `03_<modelo>.ipynb`), no en el 01 ni en la plantilla.
+- **GitHub:** el código vive en Kaggle. Cuando una versión funcione, descargarla (*File → Download Notebook*) y subirla acá con su nombre (`02_<modelo>.ipynb`, `03_<modelo>.ipynb` o `04_ensamble.ipynb`) y un commit que diga qué cambió. Cada uno toca solo su copia y nadie toca los `xx_`, así no hay conflictos de merge.
 
 ### Tabla de resultados
 
@@ -159,6 +159,6 @@ for d in sorted(os.listdir('/kaggle/input')):
 ```
 
 Errores típicos:
-- `No encuentro train_features_v1.parquet` (en un 02 o el 03) → falta agregar el output del notebook 01 como input.
+- `No encuentro train_features_v1.parquet` (en un 02, un 03 o el 04) → falta agregar el output del notebook 01 como input.
 - `No se encontraron las salidas de 00` (en el 01) → falta agregar el output del notebook 00 como input.
 - `No encontré los datos de la competencia` (en el 01) o `Agregá los datos: ... → Competitions → 'PetFinder.my Adoption Prediction'` (en el 00) → falta agregar la competencia como input, o no aceptaste las reglas de la competencia (*Join Competition* / *Late Submission*). Los dos notebooks imprimen qué hay montado en `/kaggle/input` para diagnosticar.
