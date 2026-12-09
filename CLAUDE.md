@@ -9,6 +9,7 @@ Solución para la competencia de Kaggle PetFinder.my Adoption Prediction (ver [R
 ## Convenciones de notebooks
 
 - Los notebooks se numeran con prefijo `NN_` en orden de ejecución (`00_preprocesamiento.ipynb` es el primero: carga datos crudos, limpia, genera features y guarda las salidas para los notebooks siguientes).
+- `01_preprocesamiento.ipynb` lee las salidas de 00 (ubicación vía `PETFINDER_PRE_DIR` o búsqueda en `/kaggle/input`) y escribe versiones `_v1` (`train_features_v1.parquet`, `feature_list_v1.json`, etc.). No modifica la columna `fold`: tiene asserts que verifican mismas filas, mismo orden y mismos folds que 00. Los bloques pesados se prenden/apagan con los flags `RUN_*` del setup y los embeddings crudos se cachean en `emb_img.npz` / `emb_txt.npz`.
 - Un notebook nuevo que dependa de las salidas de otro debe **leer sus archivos de salida** (parquet/json/utils.py), no repetir su lógica.
 - El notebook de preprocesamiento concatena train + test en un único DataFrame (`full`) para aplicar las mismas transformaciones a ambos, y los separa al final con la columna `is_train`. Mantener ese patrón si se agregan más transformaciones no supervisadas.
 - Los comentarios y el texto de los notebooks están en español; mantener ese idioma en notebooks nuevos del proyecto salvo que se indique lo contrario.

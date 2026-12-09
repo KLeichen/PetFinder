@@ -33,6 +33,12 @@ Datos de la competencia (`petfinder-adoption-prediction` en Kaggle):
   - `feature_dictionary.md` (diccionario de features)
   - `utils.py` (métrica QWK y `OptimizedRounder` para convertir predicciones continuas en clases 0-4)
 
+- **`01_preprocesamiento.ipynb`** — Preprocesamiento avanzado. Lee las salidas de 00 (mismos folds) y agrega bloques más pesados: calidad de imagen leyendo los `.jpg` (nitidez, brillo, contraste, colorido), embeddings de la primera foto con EfficientNet-B0, embeddings de la descripción con un transformer multilingüe, detección de fotos/textos casi duplicados, features relativas al rescatista/raza/estado y un hook opcional para datos externos por estado. Cierra con una ablación rápida en LightGBM (00 vs 01). Recomendado correrlo con GPU e Internet ON. Salidas:
+  - `train_features_v1.parquet`, `test_features_v1.parquet`
+  - `feature_list_v1.json` (incluye `base_features` y `new_features` para ablaciones)
+  - `feature_dictionary_v1.md`, `utils.py` (copiado de 00)
+  - `emb_img.npz`, `emb_txt.npz` (embeddings completos, sin reducir, alineados por `PetID`)
+
 Notebooks futuros (modelado, ensamble, etc.) deberían leer estas salidas en vez de repetir el preprocesamiento.
 
 ## Puntos clave de diseño
