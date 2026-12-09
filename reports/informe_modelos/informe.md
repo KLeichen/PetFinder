@@ -1,13 +1,13 @@
 ---
-title: "PetFinder.my Adoption Prediction — Informe de los modelos finales: LightGBM, CatBoost y red neuronal (versión 1 vs. versión 2)"
-author: "Pia (LightGBM) y Candelaria (CatBoost y red neuronal) — equipo PetFinder"
+title: "PetFinder.my Adoption Prediction — Informe de los modelos finales: LightGBM, CatBoost, red neuronal y XGBoost"
+author: "Pia (LightGBM y XGBoost) y Candelaria (CatBoost y red neuronal) — equipo PetFinder"
 date: "9 de diciembre de 2026"
 lang: es
 ---
 
 # Resumen ejecutivo
 
-El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, de 0 a 4) con la métrica Quadratic Weighted Kappa (QWK). Este informe documenta tres de los modelos finales del equipo (**LightGBM**, **CatBoost** y una **red neuronal**), cada uno en dos versiones, entrenados con las mismas features y los mismos folds. En las tres comparaciones la v2 intenta mejorar a la v1 con más semillas, más regularización o información nueva.
+El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, de 0 a 4) con la métrica Quadratic Weighted Kappa (QWK). Este informe documenta los cuatro modelos finales del equipo, entrenados con las mismas features y los mismos folds: **LightGBM**, **CatBoost** y una **red neuronal**, cada uno en dos versiones, y **XGBoost**, por ahora en una sola versión. En las tres comparaciones de versiones, la v2 intenta mejorar a la v1 con más semillas, más regularización o información nueva.
 
 **Tabla 1: resumen de resultados.**
 
@@ -16,12 +16,13 @@ El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, 
 | LightGBM | 0.4435 → **0.4490** | 1.0441 → **1.0415** | **0.42647** → 0.41232 | Algo mejor en OOF, peor en Kaggle: no concluyente |
 | CatBoost | **0.4468** → 0.4393 | 1.0431 → **1.0427** | pendiente | No: QWK peor, RMSE empatado |
 | Red neuronal | **0.4438** → 0.4414 | 1.0457 → **1.0442** | pendiente | No: entrena mejor, QWK empatado |
+| XGBoost | 0.4343 (solo v1) | 1.0482 | pendiente | — (sin v2; queda debajo de LightGBM en los 5 folds) |
 
 Tres conclusiones atraviesan los tres modelos:
 
 1. **Ninguna v2 es demostrablemente mejor ni peor que su v1.** Todas las diferencias de QWK (entre 0.002 y 0.008 en OOF; 0.014 en Kaggle) quedan dentro del ruido: el QWK de un mismo modelo varía entre folds con un desvío de ~0.028, y el del test de Kaggle tiene un ruido estimado de ±0.018.
 2. **El paso de predicción continua a clase es la parte más frágil.** En LightGBM y en CatBoost, el QWK cambia mucho más que el RMSE, y la diferencia se explica sobre todo por el **umbral entre las clases 1 y 2**, que se mueve entre 1.98 y 2.17 según la versión.
-3. **El techo lo marcan las features, no el algoritmo.** Tres familias de modelos muy distintas, con seis configuraciones, terminan entre 0.439 y 0.449 de QWK OOF con las mismas 283 features, y claramente arriba de los baselines (0.421 – 0.425). El XGBoost del equipo, con los hiperparámetros de la plantilla, queda apenas abajo (0.434).
+3. **El techo lo marcan las features, no el algoritmo.** Tres familias de modelos muy distintas, con seis configuraciones, terminan entre 0.439 y 0.449 de QWK OOF con las mismas 283 features, y claramente arriba de los baselines (0.421 – 0.425). El XGBoost del equipo, con los hiperparámetros de la plantilla, queda apenas abajo (0.434): aprende de las mismas variables y su diferencia con LightGBM, aunque chica, es consistente en los 5 folds (sección 8).
 
 # 1. Introducción y objetivo
 
@@ -66,7 +67,7 @@ Todos los modelos parten de la plantilla del equipo (`xx_modelo_PLANTILLA`) y co
 | Red neuronal | v1 | 0.4438 | 1.0457 | pendiente |
 | Red neuronal | v2 | 0.4414 | 1.0442 | pendiente |
 
-*Datos de los baselines tomados de la tabla de resultados del README del equipo; los de XGBoost, del notebook `03_xgb`, que todavía no tiene versión 2 y no se analiza en este informe. El RMSE OOF de CatBoost se reconstruyó a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales.*
+*Datos de los baselines tomados de la tabla de resultados del README del equipo; los de XGBoost, del notebook `03_xgb`, que todavía no tiene versión 2 y se analiza en la sección 8. El RMSE OOF de CatBoost se reconstruyó a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales.*
 
 ![Figura 1](figuras/fig1_qwk_equipo.png)
 
@@ -243,33 +244,146 @@ Es la única familia de modelos del equipo que no es de árboles. En datos tabul
 
 *Figura 10: matrices de confusión OOF de la red neuronal, en porcentaje de cada clase real. Las dos versiones se parecen mucho. Ninguna predice la clase 0.*
 
-# 8. Comparación entre modelos
+# 8. XGBoost
+
+## 8.1 Por qué XGBoost
+
+XGBoost es, como LightGBM y CatBoost, un *gradient boosting* de árboles: entrena árboles de decisión de a uno, y cada árbol nuevo corrige los errores que dejaron los anteriores. Lo que lo distingue de los otros dos es **cómo crece cada árbol**:
+
+- **XGBoost** crece por niveles (*depth-wise*): divide todos los nodos de un nivel antes de pasar al siguiente, hasta la profundidad máxima. Los árboles quedan balanceados y su tamaño lo controla `max_depth`.
+- **LightGBM** crece por hojas (*leaf-wise*): siempre divide la hoja que más reduce el error, aunque el árbol quede desbalanceado. Su tamaño lo controla `num_leaves`.
+- **CatBoost** usa árboles simétricos, con la misma condición en todos los nodos de un nivel.
+
+Con las mismas features, estas diferencias hacen que cada algoritmo encuentre interacciones algo distintas y se equivoque en casos distintos. Esa diversidad es lo que se busca para el ensamble: por eso el equipo incluyó XGBoost aunque sea parecido a LightGBM.
+
+## 8.2 Cómo se armó
+
+El notebook `03_xgb` es una copia de la plantilla del equipo (`xx_modelo_PLANTILLA`). Igual que en el resto de los modelos, **la carga, los folds, la optimización de umbrales y el guardado son los de la plantilla y no se tocaron**, así que los resultados se comparan directamente con los demás. Solo se modificaron las secciones editables:
+
+1. **Configuración:** `MODELO = 'xgb'`, semilla 42 y 5 folds. Además se cargaron como referencia los resultados de LightGBM y CatBoost, para compararlos en el mismo notebook.
+2. **Features:** las 283 del `01`, sin features propias. Las 16 categóricas se pasan con tipo `category`, y XGBoost las trata de forma nativa (`enable_categorical=True`): en vez de convertirlas en números o en columnas 0/1, busca en cada división la mejor forma de separar las categorías en dos grupos.
+3. **Modelo:** la rama XGBoost de la plantilla, sin cambios en los hiperparámetros (Tabla 8). Solo se agregó que guarde, en cada fold, la importancia de cada feature y la iteración en la que cortó el *early stopping*.
+4. **Análisis (sección nueva del notebook):** RMSE y QWK por fold, una tabla comparativa contra los otros modelos del equipo, la distribución de clases predichas, la matriz de confusión y el top 30 de features.
+5. **Umbrales para test (sección nueva):** además del `submission.csv` oficial, genera un `submission_dist.csv` con umbrales que reproducen la proporción de clases de train. Se agregó después de ver lo que pasó con LightGBM v2 en Kaggle (sección 5.2), para poder comparar los dos criterios de corte en el leaderboard.
+
+## 8.3 Hiperparámetros y criterios de elección
+
+**No se hizo búsqueda de hiperparámetros.** Se usaron los valores que trae la plantilla del equipo, con tres criterios:
+
+- **Mismo protocolo que las otras v1.** LightGBM v1 y CatBoost v1 también arrancaron con los hiperparámetros de la plantilla. Así, la primera versión de cada algoritmo funciona como referencia limpia: las diferencias entre modelos se deben al algoritmo y no a cuánto se ajustó cada uno.
+- **Valores razonables sin ajustar.** Son configuraciones habituales para *boosting* en datos tabulares de este tamaño: *learning rate* bajo con muchos árboles y *early stopping*, y submuestreo de filas y columnas.
+- **Evitar sobreajustar la validación.** Con 5 folds y un QWK que varía bastante entre folds (desvío de ~0.028, ver sección 6.3), probar muchas combinaciones y quedarse con la mejor sobre esos mismos folds produce un CV optimista. Para una primera versión se priorizó tener un resultado comparable y honesto.
+
+**Tabla 8: hiperparámetros de XGBoost y qué controla cada uno.**
+
+| Parámetro | Valor | Qué controla | Por qué ese valor |
+|---|---|---|---|
+| Objetivo | `reg:squarederror` (default) | La función que minimiza: error cuadrático | Es el enfoque común del equipo: regresión y después umbrales. |
+| `n_estimators` | 5000 | Cantidad máxima de árboles | Es solo un techo: el *early stopping* corta mucho antes (entre 783 y 1.238 árboles). |
+| `learning_rate` | 0.01 | Cuánto aporta cada árbol nuevo | Bajo: aprende de a poco y generaliza mejor, a costa de necesitar más árboles. Es el mismo que en LightGBM. |
+| `early_stopping_rounds` | 200 | Corta si el error de validación no mejora en 200 árboles seguidos | Evita entrenar de más. Se elige el número de árboles con el fold de validación, igual que en los otros modelos. |
+| `max_depth` | 7 | Profundidad máxima de cada árbol (hasta 2⁷ = 128 hojas) | Permite interacciones de hasta 7 variables. Es el equivalente aproximado de `num_leaves=70` de LightGBM v1. |
+| `subsample` | 0.8 | Proporción de filas que ve cada árbol | Agrega aleatoriedad para que los árboles no se parezcan tanto entre sí. |
+| `colsample_bytree` | 0.6 | Proporción de features que ve cada árbol | Ídem, por columnas; con 283 features evita que todos los árboles usen las mismas. |
+| `tree_method` | `hist` | Algoritmo para buscar las divisiones | Agrupa los valores en intervalos: es mucho más rápido y es el que permite categóricas nativas. |
+| `enable_categorical` | `True` | Manejo nativo de las 16 categóricas | Evita tener que codificarlas a mano. |
+| `min_child_weight`, `reg_lambda`, `gamma` | 1, 1, 0 (defaults) | Regularización: tamaño mínimo de las hojas, penalización L2 y ganancia mínima para dividir | No se tocaron. Es la regularización más baja razonable, y es una de las hipótesis para explicar el resultado (sección 8.5). |
+| `random_state` | 42 | Semilla | La común del equipo. Una sola semilla, sin promediar. |
+
+## 8.4 Resultados
+
+**Tabla 9: XGBoost frente a LightGBM.**
+
+| | XGBoost v1 | LightGBM v1 | LightGBM v2 |
+|---|---|---|---|
+| QWK OOF | 0.4343 | 0.4435 | **0.4490** |
+| RMSE OOF | 1.0482 | 1.0441 | **1.0415** |
+| QWK por fold | 0.402 – 0.460 | 0.408 – 0.483 | 0.430 – 0.495 |
+| Árboles por fold (*early stopping*) | 783 – 1.238 | 635 – 973 | 684 – 1.490 |
+| Umbrales optimizados | 0.41 · 2.12 · 2.47 · 2.93 | 0.40 · 2.07 · 2.50 · 2.94 | 0.46 · 2.17 · 2.48 · 2.89 |
+| QWK OOF con umbrales por distribución | 0.4325 | 0.4424 | 0.4479 |
+| QWK Kaggle (Private) | pendiente | **0.42647** | 0.41232 |
+
+**a) XGBoost queda debajo de LightGBM de forma consistente.** Con los hiperparámetros de la plantilla, XGBoost es el más bajo de los modelos finales en QWK OOF (0.4343), aunque supera con claridad a los baselines (0.4208 y 0.4248). Contra LightGBM v1, que usa la misma lógica de configuración, **pierde en los 5 folds, tanto en QWK como en RMSE** (Figura 11).
+
+![Figura 11](figuras/fig11_xgb_vs_lgbm_por_fold.png)
+
+*Figura 11: QWK (izquierda) y RMSE (derecha) por fold de XGBoost v1 y LightGBM v1. XGBoost queda peor en todos los folds y en las dos métricas; la diferencia más grande está en el fold 2.*
+
+A diferencia de las comparaciones v1 contra v2 de las secciones anteriores, acá la diferencia es sistemática:
+
+- La caída media de QWK por fold es de **−0.0092**, con un desvío de 0.0075 entre folds. Una prueba *t* pareada da **t ≈ −2.8**, bastante más que en CatBoost (−1.6) o en la red (−0.6).
+- El RMSE también es peor en los 5 folds (de +0.002 a +0.010). Por lo tanto, la diferencia no viene de los umbrales sino de la predicción continua.
+- En un *bootstrap* por rescatista con el tamaño del test (1.000 réplicas, igual que en la sección 5.2), XGBoost queda debajo de LightGBM v1 en el **92 %** de las réplicas. La diferencia media es −0.0093, con un intervalo del 95 % de [−0.022, +0.002].
+
+La conclusión es que, con esta configuración, XGBoost es **probablemente peor que LightGBM**, aunque por poco: el intervalo todavía roza el cero.
+
+**b) Reparte las clases razonablemente bien.** Los umbrales de XGBoost se parecen a los de LightGBM v1 (el corte entre las clases 1 y 2 queda en 2.12, en el medio del rango de 1.98 a 2.17 de la Figura 7). En test, con esos umbrales, asigna la clase 1 al 22,9 % (en train es el 20,6 %), la 2 al 24,6 % (26,9 %), la 3 al 25,7 % (21,7 %) y la 4 al 26,8 % (28,0 %). No muestra el desbalance que tuvo LightGBM v2 en la clase 1, aunque sobrerrepresenta la clase 3 en unos 4 puntos. Con umbrales por distribución el QWK OOF queda casi igual (0.4325 contra 0.4343), así que, como en los demás modelos, ese criterio no mejora el OOF y solo se puede evaluar en Kaggle.
+
+**c) Errores parecidos a LightGBM, con algo más de clase 3.** En la matriz de confusión OOF, XGBoost acierta el 44 % de la clase 1, el 29 % de la 2, el 31 % de la 3 y el 49,5 % de la 4. LightGBM v1 acierta 42 %, 34 %, 29 % y 49 %, respectivamente. La mayor diferencia es que XGBoost manda más mascotas de clase 2 a la clase 3. Tampoco predice la clase 0.
+
+**d) Las mismas variables dominan, pero las ordena distinto.** La feature más importante vuelve a ser `age_pct_in_breed`, y en el top 5 también están `age_vs_breed_mean` e `img_emb_4`, igual que en LightGBM (Figura 12). Pero hay diferencias notorias: `breed1_fee_mean`, `is_group` (si la publicación tiene más de un animal), `age_years` y `rescuer_desc_missing_ratio` suben mucho respecto de LightGBM. Solo 17 de las 30 features principales coinciden entre los dos modelos.
+
+![Figura 12](figuras/fig12_xgb_importancia.png)
+
+*Figura 12: las 15 features más importantes de XGBoost, con el puesto que ocupan en LightGBM v1. La edad relativa a la raza y el embedding de la foto encabezan en los dos; `is_group` y `age_years` están entre las primeras en XGBoost y casi al final en LightGBM.*
+
+Hay que tener cuidado con esta comparación: **XGBoost mide la importancia como el gain medio por división, y LightGBM como el gain total**. Una variable binaria como `is_group` se usa en pocas divisiones, pero cada una separa mucho, así que sube en el ranking de XGBoost aunque aporte poco en total. La raza y el estado, que en LightGBM v1 eran categóricas muy importantes (`Breed1` era la 3ª), en XGBoost quedan en los puestos 32 y 36.
+
+**e) Aporta poca diversidad al ensamble.** La correlación entre las predicciones continuas de XGBoost y LightGBM es de **0.966** con la v1 y **0.958** con la v2 en el OOF. Es algo menor que entre las dos versiones de LightGBM (0.981), así que XGBoost aporta algo distinto, pero no mucho. Para anticipar cuánto suma, se probó mezclar sus predicciones con las de LightGBM v2 (Figura 13): el mejor RMSE se logra con **20 % de XGBoost y 80 % de LightGBM v2**, y baja de 1.0415 a **1.0410**. Una mezcla mitad y mitad da un RMSE de 1.0421, peor que LightGBM v2 solo.
+
+![Figura 13](figuras/fig13_mezcla_xgb_lgbm.png)
+
+*Figura 13: RMSE OOF de la mezcla de XGBoost y LightGBM v2 según el peso de XGBoost. La curva baja apenas hasta un peso de 0.2 y después sube: XGBoost suma muy poco y, con mucho peso, empeora la mezcla.*
+
+*El peso óptimo se eligió mirando el mismo OOF que se evalúa, así que la mejora de 0.0005 es optimista; es un indicio, no una estimación del ensamble final.*
+
+## 8.5 Hallazgos y conclusiones sobre XGBoost
+
+1. **Con los hiperparámetros de la plantilla, XGBoost es el modelo final más bajo** (QWK OOF 0.4343, RMSE 1.0482), y la diferencia con LightGBM es consistente: peor en los 5 folds y en las dos métricas.
+2. **La causa probable es la configuración, no el algoritmo.** No se verificó con corridas, pero hay dos hipótesis razonables:
+   - Con `max_depth=7` y la regularización por defecto (`min_child_weight=1`, sin `gamma`), XGBoost puede armar hasta 128 hojas por árbol con muy pocos casos en cada una. LightGBM v1 tiene como máximo 70 hojas, y la v2, con 31 hojas y más regularización, fue la que mejor anduvo en OOF.
+   - XGBoost usa solo 2 de las 283 features con gain nulo: prácticamente todas entran en algún árbol, incluidas las que la selección de LightGBM v2 descartó por aportar poco.
+3. **Aprende lo mismo que los otros boostings.** La edad relativa a la raza, el embedding de la foto y los agregados por raza y por rescatista vuelven a ser lo más importante, lo que refuerza la conclusión de que el techo lo marcan las features.
+4. **Su aporte al ensamble va a ser chico.** Está muy correlacionado con LightGBM (0.96–0.97) y, en una mezcla simple, conviene darle poco peso. Igual vale la pena incluirlo y dejar que el notebook de ensamble decida el peso con la matriz de correlación.
+
+**Próximos pasos para una XGBoost v2**, cambiando de a un grupo de parámetros por vez para poder atribuir el efecto:
+
+- Árboles más chicos y más regularizados: `max_depth` 4 a 6, `min_child_weight` 5 a 10, `reg_lambda` 2 a 5.
+- `colsample_bytree` 0.4, como en LightGBM v2.
+- Promediar varias semillas por fold.
+- Subir a Kaggle `submission.csv` y `submission_dist.csv` para completar la columna LB.
+
+# 9. Comparación entre modelos
 
 - **Los umbrales son el punto débil de todos.** En LightGBM, la v2 gana en RMSE pero pierde en Kaggle por el corte entre las clases 1 y 2. En CatBoost, la v2 empata en RMSE pero pierde en QWK por el mismo corte. Ese umbral varía entre 1.98 y 2.17 entre versiones (Figura 7), y un corrimiento de 0.1 mueve entre 6 y 8 puntos porcentuales de mascotas de una clase a otra.
 - **El RMSE es la medida más estable para comparar versiones.** En las tres comparaciones, el RMSE de la v2 es igual o algo mejor que el de la v1 (−0.0026, −0.0004 y −0.0015), mientras que el QWK sube en un caso y baja en dos. El QWK suma el efecto del modelo y el de los umbrales; el RMSE mide solo el modelo.
-- **Las mismas variables dominan en los dos boostings.** En LightGBM y en CatBoost, las más importantes son `age_pct_in_breed`, `img_emb_4` y agregados por rescatista y por raza. Las features del `01` ocupan casi la mitad de los primeros puestos.
+- **Las mismas variables dominan en los tres boostings.** En LightGBM, CatBoost y XGBoost, las más importantes son `age_pct_in_breed`, `img_emb_4` y agregados por rescatista y por raza. Las features del `01` ocupan casi la mitad de los primeros puestos.
+- **Los boostings predicen casi lo mismo.** La correlación entre las predicciones OOF de XGBoost y LightGBM es de 0.96–0.97, y entre las dos versiones de LightGBM, de 0.98. Para el ensamble, lo más diverso probablemente sea la red neuronal, que es la única que no usa árboles. *No se pudo calcular su correlación con los demás porque sus archivos de salida no se guardaron (sección 10).*
 - **El texto de la descripción ya está aprovechado.** La selección de features de LightGBM v2 descartó casi todas las palabras clave de la descripción, y el texto crudo en CatBoost v2 no mejoró la predicción. La información útil del texto ya está en las features del `01`.
 - **Promediar semillas no alcanza para mejorar el QWK.** Las tres v2 promedian varias semillas (5 en LightGBM, 3 en CatBoost y 3 en la red, que ya las usaba en la v1), pero solo LightGBM mejoró en OOF, y cambiando varias cosas a la vez.
 - **Ningún modelo predice la clase 0.** Con los umbrales optimizados, el primer corte queda entre 0.34 y 0.46 en todas las versiones, por debajo de casi todas las predicciones. Para el QWK el costo es bajo, porque confundir 0 con 1 penaliza poco, pero ningún modelo sirve para identificar las adopciones del mismo día.
 
-# 9. Discusión y limitaciones
+# 10. Discusión y limitaciones
 
 - **Una sola submission por versión.** El score de Kaggle es una única medición sobre ~4.000 mascotas, con un ruido de ±0.018. Comparar versiones con una sola submission cada una es poco confiable para diferencias de este tamaño.
 - **Varios cambios a la vez.** Ninguna v2 cambia una sola cosa: LightGBM cambia cinco aspectos, CatBoost dos más el hardware, y la red seis hiperparámetros más el hardware. No se puede atribuir el resultado a ningún cambio en particular. LightGBM (`SEEDS`, `HIGH_CARD_AS_NUM`, `SELECT_FEATURES`) y CatBoost (`N_SEEDS`, `USAR_TEXTO`) tienen flags para separar los efectos, pero esas corridas no se hicieron.
 - **CPU vs. GPU.** Las v2 de CatBoost y de la red corrieron en GPU, y sus v1 en CPU. CatBoost y PyTorch no dan exactamente lo mismo en los dos, y para diferencias de milésimas eso solo ya puede mover el resultado.
 - **Pocas observaciones para comparar.** Con 5 folds, cualquier prueba de diferencias por fold tiene muy poca potencia.
-- **Análisis desparejos entre modelos.** Para LightGBM se analizaron las predicciones OOF y de test (correlaciones, *bootstrap*, umbrales alternativos). Las corridas de CatBoost y de la red se guardaron con *Quick Save*, que no conserva los archivos de salida, así que para esos modelos solo se usa lo que imprimen los notebooks y todavía no hay scores de Kaggle.
+- **XGBoost tiene una sola versión.** No se probó ninguna otra configuración, así que no se puede saber si su resultado más bajo es propio del algoritmo o de los hiperparámetros de la plantilla.
+- **Análisis desparejos entre modelos.** Para LightGBM y XGBoost se analizaron las predicciones OOF y de test (correlaciones, *bootstrap*, umbrales alternativos, mezclas). Las corridas de CatBoost y de la red se guardaron con *Quick Save*, que no conserva los archivos de salida, así que para esos modelos solo se usa lo que imprimen los notebooks y todavía no hay scores de Kaggle.
 - **Optimismo de la validación.** Los umbrales y el *early stopping* se ajustan sobre los mismos folds que se evalúan. Esto infla el QWK OOF (~0.004–0.005 según la estimación de LightGBM) de forma parecida en todos los modelos, así que la comparación sigue siendo válida, pero el valor absoluto es optimista.
 - **Fuga de información.** Ninguna feature usa el target fuera de los folds; la selección de features de LightGBM, el texto de CatBoost y el preprocesamiento de la red se ajustan dentro de cada fold, y los folds agrupan por rescatista. No se detectaron fugas.
 
-# 10. Conclusiones y trabajo futuro
+# 11. Conclusiones y trabajo futuro
 
 **Conclusiones**
 
 1. **Ninguna v2 es claramente mejor que su v1.** LightGBM v2 mejora algo en OOF y empeora en Kaggle; CatBoost v2 y la red v2 empatan en RMSE y bajan algo en QWK. Todas las diferencias están dentro del ruido.
 2. **El paso de predicción continua a clase es la parte más frágil.** Las diferencias de QWK entre versiones se explican más por los umbrales, sobre todo el corte entre las clases 1 y 2, que por las predicciones continuas, que en LightGBM tienen una correlación de 0.99 entre versiones.
 3. **La red neuronal v2 entrena mejor, pero no predice mejor.** Corrige el sobreajuste y mejora levemente el RMSE, con un QWK empatado.
-4. **El techo lo marcan las features.** Los tres modelos de este informe quedan entre 0.439 y 0.449 de QWK OOF (y XGBoost en 0.434), unos 0.01–0.02 arriba de los baselines. Más ganancia probablemente requiera features nuevas o combinar los modelos, no ajustar más cada algoritmo.
+4. **El techo lo marcan las features.** LightGBM, CatBoost y la red quedan entre 0.439 y 0.449 de QWK OOF (y XGBoost en 0.434), unos 0.01–0.02 arriba de los baselines. Más ganancia probablemente requiera features nuevas o combinar los modelos, no ajustar más cada algoritmo.
+5. **XGBoost, con la configuración de la plantilla, es el modelo final más bajo.** Pierde contra LightGBM v1 en los 5 folds, en QWK y en RMSE. La causa probable son árboles más profundos y poco regularizados; una v2 más regularizada debería acercarlo a LightGBM.
 
 **Implicancias para el ensamble.** El notebook de ensamble combina las **predicciones continuas** de los modelos y **vuelve a ajustar los umbrales** sobre la combinación. Por eso los problemas de umbrales de cada versión no se trasladan al ensamble, y lo más pertinente para elegir es el RMSE OOF. Como las dos versiones de cada modelo guardan sus archivos con el mismo nombre (`oof_<modelo>.csv`, `test_<modelo>.csv`), hay que agregar como input **una sola versión por modelo**:
 
@@ -278,6 +392,7 @@ Es la única familia de modelos del equipo que no es de árboles. En datos tabul
 | LightGBM | v2 | Mejor RMSE y QWK OOF. |
 | CatBoost | v1 | RMSE empatado; la v1 es más simple, corre en CPU, no necesita el input de la competencia y tarda unas 3 veces menos. |
 | Red neuronal | v2 | Mejor RMSE y entrenamiento más estable, con QWK empatado. |
+| XGBoost | v1 | Es la única versión. Aporta poca diversidad (correlación 0.96–0.97 con LightGBM), así que conviene darle poco peso; en una mezcla simple con LightGBM v2, el mejor RMSE se logra con ~20 % de XGBoost. |
 
 Las versiones elegidas tienen que estar guardadas en Kaggle con *Save & Run All* para que el ensamble encuentre sus archivos.
 
@@ -288,6 +403,7 @@ Las versiones elegidas tienen que estar guardadas en Kaggle con *Save & Run All*
 3. Subir a Kaggle el `submission_dist.csv` de LightGBM v2 (umbrales por distribución). Si se acerca o supera a la v1, confirma que la caída era de umbrales y no del modelo.
 4. Correr las ablaciones con los flags de LightGBM y CatBoost para saber qué cambio aporta y cuál no, siempre en el mismo hardware.
 5. Para comparar versiones en el futuro, priorizar el RMSE y el QWK OOF por fold, y tomar el score de Kaggle como un control con su margen de ruido, no como criterio único.
+6. Armar una XGBoost v2 con árboles más chicos y más regularización (`max_depth` 4–6, `min_child_weight` 5–10, `reg_lambda` 2–5, `colsample_bytree` 0.4) y varias semillas, y subir sus submissions a Kaggle.
 
 # Anexo: reproducibilidad
 
@@ -301,6 +417,7 @@ Las versiones elegidas tienen que estar guardadas en Kaggle con *Save & Run All*
 - **Red neuronal:** Kaggle; v1 en CPU, v2 en GPU. PyTorch, pérdida MSE, AdamW, `ReduceLROnPlateau` (factor 0.5, paciencia 3). Semillas 42, 43 y 44 en las dos versiones.
 - **Scores de Kaggle:** *Late Submission* del `submission.csv` de cada notebook (9 de diciembre de 2026). La competencia está cerrada y solo devuelve el Private Score.
 - **Análisis adicionales de LightGBM** (correlaciones, distribución de clases, *bootstrap*, umbrales alternativos): calculados sobre `oof_lgbm.csv`, `test_lgbm.csv` y `submission.csv` de cada versión, con las etiquetas de `train.csv` de la competencia. El *bootstrap* usa 1.000 réplicas, remuestreando rescatistas completos hasta ~3.972 mascotas.
-- **XGBoost:** solo se usa su QWK y RMSE OOF (notebook `03_xgb.ipynb`), como referencia en la Tabla 2 y la Figura 1.
+- **XGBoost:** notebook `03_xgb.ipynb` (en Kaggle: `xgboost`). Kaggle, CPU. Regresión (`reg:squarederror`), `learning_rate` 0.01, `max_depth` 7, `subsample` 0.8, `colsample_bytree` 0.6, `tree_method` `hist`, categóricas nativas, hasta 5.000 árboles con *early stopping* de 200 rondas. Semilla 42.
+- **Análisis adicionales de XGBoost** (correlación con LightGBM, distribución de clases en test, *bootstrap* contra LightGBM v1, mezclas y umbrales alternativos): calculados sobre `oof_xgb.csv`, `test_xgb.csv` e `importancias_xgb.csv` de la versión guardada en Kaggle, con el mismo procedimiento que para LightGBM. El QWK y el RMSE por fold son los que imprime el notebook. Las Figuras 11 a 13 se generaron a partir de esos archivos.
 - **Datos de CatBoost y de la red neuronal:** QWK, RMSE, umbrales, mejores iteraciones o épocas, matrices de confusión e importancias, tal como los imprimen los notebooks. El RMSE OOF de CatBoost se reconstruyó del RMSE por fold.
 - **Figuras:** las Figuras 2 a 5 son las del informe original de LightGBM. Las Figuras 8 y 9 son los gráficos originales de los notebooks. Las Figuras 1, 6, 7 y 10 se generaron a partir de los valores impresos por los notebooks.
