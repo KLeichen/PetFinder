@@ -27,7 +27,7 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 |---|---|---|---|
 | `00_preprocesamiento.ipynb` | 1 persona | Limpieza, features base (tabulares, texto, sentiment, metadata de imágenes) y folds | `train_features.parquet`, `test_features.parquet`, `feature_list.json`, `feature_dictionary.md`, `utils.py` |
 | `01_preprocesamiento.ipynb` | 1 persona | Lee el 00 y suma calidad de imagen, embeddings de imagen y texto, duplicados y features relativas | `train_features_v1.parquet`, `test_features_v1.parquet`, `feature_list_v1.json`, `feature_dictionary_v1.md`, `utils.py`, `emb_img.npz`, `emb_txt.npz` |
-| `02_rf.ipynb` (copia de `xx_modelo_PLANTILLA`) | Baseline (a definir quién) | Baseline 1: Random Forest | `oof_rf.csv`, `test_rf.csv` |
+| `02_rf.ipynb` (copia de `xx_modelo_PLANTILLA`) | Kevin | Baseline 1: Random Forest | `oof_rf.csv`, `test_rf.csv` |
 | `02_logreg.ipynb` (copia de `xx_modelo_PLANTILLA`) | Baseline (a definir quién) | Baseline 2: Regresión Logística | `oof_logreg.csv`, `test_logreg.csv` |
 | `03_lgbm.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona A | Modelo 1: LightGBM | `oof_lgbm.csv`, `test_lgbm.csv` |
 | `03_catboost.ipynb` (copia de `xx_modelo_PLANTILLA`) | Persona B | Modelo 2: CatBoost | `oof_catboost.csv`, `test_catboost.csv` |
@@ -140,7 +140,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 
 | Fecha | Persona | Fase | Modelo | Versión | Cambio | QWK OOF |
 |---|---|---|---|---|---|---|
-| | | Baseline | Random Forest | v1 | — | |
+| | Kevin | Baseline | Random Forest | v1 | — | |
 | | | Baseline | Regresión Logística | v1 | — | |
 | | | Final | LightGBM | | | |
 | | | Final | CatBoost | | | |
