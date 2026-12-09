@@ -147,7 +147,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 | 2026-12-09 | Candelaria | Final | CatBoost | v1 | Regresión RMSE, CPU, lr 0.03, depth 6, sin features propias (QWK por fold 0.416–0.489) | 0.4468 | |
 | 2026-12-09 | Candelaria | Final | CatBoost | v2 | 3 semillas + `Description` como text feature nativa, GPU, mismos hiperparámetros que v1. Peor que v1: el texto queda 1º en importancia pero sobreajusta (QWK por fold 0.395–0.470; baja en 3 de 5). Se sigue usando la v1 | 0.4393 | |
 | | | Final | XGBoost | | | | |
-| | Candelaria | Final | Red neuronal | | | | |
+| 2026-12-09 | Candelaria | Final | Red neuronal | v1 | MLP en PyTorch (512-256-64, dropout 0.3), embeddings para categóricas, QuantileTransformer en numéricas, 3 semillas, CPU; RMSE 1.0457 (QWK por fold 0.408–0.476). Sobreajusta rápido: mejor época entre la 1 y la 4 | 0.4438 | |
 | | | Ensamble | — | | | | |
 
 #### Detalle: Random Forest (`02_rf`, v1)
