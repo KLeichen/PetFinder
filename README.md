@@ -149,4 +149,4 @@ for d in sorted(os.listdir('/kaggle/input')):
 Errores típicos:
 - `No encuentro train_features_v1.parquet` (en un 02 o el 03) → falta agregar el output del notebook 01 como input.
 - `No se encontraron las salidas de 00` (en el 01) → falta agregar el output del notebook 00 como input.
-- `No encontré los datos de la competencia` (en el 01) o `No se encontró ninguno de: ('train/train.csv', ...)` (en el 00) → falta agregar la competencia como input, o Kaggle la montó en otra carpeta (ver el chequeo de arriba).
+- `No encontré los datos de la competencia` (en el 01) o `Agregá los datos: ... → Competitions → 'PetFinder.my Adoption Prediction'` (en el 00) → falta agregar la competencia como input, o no aceptaste las reglas de la competencia (*Join Competition* / *Late Submission*). Los dos notebooks imprimen qué hay montado en `/kaggle/input` para diagnosticar.
