@@ -142,8 +142,8 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 |---|---|---|---|---|---|---|---|
 | 2026-12-09 | Kevin | Baseline | Random Forest | v1 | todas (00 + 01) + TE, 600 árboles, leaf=8, max_features=0.33 | 0.4208 | |
 | 2026-12-09 | Santi | Baseline | Regresión Logística | v1 | — | 0.4248 | 0.39848 |
-| 2026-12-09 | Pia | Final | LightGBM | v1 | Regresión, hiperparámetros de la plantilla, sin features propias (QWK por fold 0.408–0.483) | 0.4435 | |
-| 2026-12-09 | Pia | Final | LightGBM | v2 | 5 semillas, más regularización (31 hojas), Breed1/Breed2/State numéricas, selección de features dentro de cada fold (~205 de 283); RMSE 1.0415 (QWK por fold 0.430–0.495) | 0.4490 | |
+| 2026-12-09 | Pia | Final | LightGBM | v1 | Regresión, hiperparámetros de la plantilla, sin features propias (QWK por fold 0.408–0.483) | 0.4435 | 0.42647 |
+| 2026-12-09 | Pia | Final | LightGBM | v2 | 5 semillas, más regularización (31 hojas), Breed1/Breed2/State numéricas, selección de features dentro de cada fold (~205 de 283); RMSE 1.0415 (QWK por fold 0.430–0.495) | 0.4490 | 0.41232 |
 | 2026-12-09 | Candelaria | Final | CatBoost | v1 | Regresión RMSE, CPU, lr 0.03, depth 6, sin features propias (QWK por fold 0.416–0.489) | 0.4468 | |
 | 2026-12-09 | Candelaria | Final | CatBoost | v2 | 3 semillas + `Description` como text feature nativa, GPU, mismos hiperparámetros que v1. Peor que v1: el texto queda 1º en importancia pero sobreajusta (QWK por fold 0.395–0.470; baja en 3 de 5). Se sigue usando la v1 | 0.4393 | |
 | | | Final | XGBoost | | | | |
