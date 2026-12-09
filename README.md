@@ -49,6 +49,8 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 
 Los baselines (02), los modelos finales (03) y el ensamble (04) **solo necesitan el output del 01**: el 01 ya trae todas las features del 00 más las nuevas, la columna `fold` y `utils.py`.
 
+> 📌 **Input oficial para todos los 02, 03 y 04:** [kevinleichen/01-pre-procesamiento](https://www.kaggle.com/code/kevinleichen/01-pre-procesamiento) en Kaggle. Usen siempre este notebook como input (*Add Input → Notebook Output*), no una copia propia del 01, así todos entrenan con los mismos datos y los mismos folds.
+
 ```
 competencia ──► 00 Preproc. base ──► 01 Preproc. avanzado ─┬─► 02 Random Forest ──┐
      │                                   ▲                 ├─► 02 Reg. Logística ─┴─► referencia (NO entran al ensamble)
@@ -84,7 +86,7 @@ competencia ──► 00 Preproc. base ──► 01 Preproc. avanzado ─┬─�
 Se hacen con la **misma plantilla** que los modelos finales, así el QWK se mide igual y se puede comparar.
 
 1. **Import Notebook** → subir `xx_modelo_PLANTILLA.ipynb` y guardar la copia como `02_rf` (y otra copia aparte como `02_logreg`).
-2. **Add Input → Notebook Output** → elegir el notebook **01**.
+2. **Add Input → Notebook Output** → elegir [kevinleichen/01-pre-procesamiento](https://www.kaggle.com/code/kevinleichen/01-pre-procesamiento).
 3. En la sección 1 poner `MODELO = 'rf'` o `MODELO = 'logreg'`. No hace falta tocar nada más.
 4. **Save & Run All** y anotar el QWK OOF en la tabla.
 
@@ -97,7 +99,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 
 ### 3. Modelos finales (cada uno el suyo)
 1. **Import Notebook** → subir `xx_modelo_PLANTILLA.ipynb` y guardar la copia como `03_<modelo>` (por ejemplo `03_lgbm`). Cada persona trabaja solo en su copia.
-2. **Add Input → Notebook Output** → elegir el notebook **01**.
+2. **Add Input → Notebook Output** → elegir [kevinleichen/01-pre-procesamiento](https://www.kaggle.com/code/kevinleichen/01-pre-procesamiento).
 3. En la sección 1 cambiar `MODELO = '...'` por `'lgbm'`, `'catboost'`, `'xgb'` o `'nn'`.
 4. Tocar **solo las secciones marcadas con ✏️**:
    - **Sección 3:** features propias de tu modelo (aplicarlas igual a train y test).
@@ -109,7 +111,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 
 ### 4. Ensamble (al final)
 1. **Import Notebook** → subir `xx_ensamble.ipynb` y guardar la copia como `04_ensamble`.
-2. **Add Input → Notebook Output** → agregar el **01**, los **cuatro modelos finales** y (opcional) los **dos baselines**.
+2. **Add Input → Notebook Output** → agregar [kevinleichen/01-pre-procesamiento](https://www.kaggle.com/code/kevinleichen/01-pre-procesamiento), los **cuatro modelos finales** y (opcional) los **dos baselines**.
 3. Correr. El notebook muestra:
    - el QWK de cada modelo, con los baselines marcados como `(baseline)` para comparar,
    - la correlación entre modelos (más baja = el ensamble suma más),
