@@ -21,7 +21,7 @@ Tres conclusiones atraviesan los tres modelos:
 
 1. **Ninguna v2 es demostrablemente mejor ni peor que su v1.** Todas las diferencias de QWK (entre 0.002 y 0.008 en OOF; 0.014 en Kaggle) quedan dentro del ruido: el QWK de un mismo modelo varía entre folds con un desvío de ~0.028, y el del test de Kaggle tiene un ruido estimado de ±0.018.
 2. **El paso de predicción continua a clase es la parte más frágil.** En LightGBM y en CatBoost, el QWK cambia mucho más que el RMSE, y la diferencia se explica sobre todo por el **umbral entre las clases 1 y 2**, que se mueve entre 1.98 y 2.17 según la versión.
-3. **El techo lo marcan las features, no el algoritmo.** Tres familias de modelos muy distintas, con seis configuraciones, terminan entre 0.439 y 0.449 de QWK OOF con las mismas 283 features, y claramente arriba de los baselines (0.421 – 0.425).
+3. **El techo lo marcan las features, no el algoritmo.** Tres familias de modelos muy distintas, con seis configuraciones, terminan entre 0.439 y 0.449 de QWK OOF con las mismas 283 features, y claramente arriba de los baselines (0.421 – 0.425). El XGBoost del equipo, con los hiperparámetros de la plantilla, queda apenas abajo (0.434).
 
 # 1. Introducción y objetivo
 
@@ -60,16 +60,17 @@ Todos los modelos parten de la plantilla del equipo (`xx_modelo_PLANTILLA`) y co
 | Baseline: Regresión Logística | v1 | 0.4248 | — | 0.39848 |
 | LightGBM | v1 | 0.4435 | 1.0441 | **0.42647** |
 | LightGBM | v2 | **0.4490** | **1.0415** | 0.41232 |
+| XGBoost | v1 | 0.4343 | 1.0482 | pendiente |
 | CatBoost | v1 | 0.4468 | 1.0431 | pendiente |
 | CatBoost | v2 | 0.4393 | 1.0427 | pendiente |
 | Red neuronal | v1 | 0.4438 | 1.0457 | pendiente |
 | Red neuronal | v2 | 0.4414 | 1.0442 | pendiente |
 
-*Datos de los baselines tomados de la tabla de resultados del README del equipo. El RMSE OOF de CatBoost se reconstruyó a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales.*
+*Datos de los baselines tomados de la tabla de resultados del README del equipo; los de XGBoost, del notebook `03_xgb`, que todavía no tiene versión 2 y no se analiza en este informe. El RMSE OOF de CatBoost se reconstruyó a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales.*
 
 ![Figura 1](figuras/fig1_qwk_equipo.png)
 
-*Figura 1: QWK OOF de todos los modelos del equipo. Los seis modelos finales quedan concentrados entre 0.439 y 0.449, unos 0.02 arriba de los baselines.*
+*Figura 1: QWK OOF de todos los modelos del equipo. Las seis versiones de LightGBM, CatBoost y la red neuronal quedan concentradas entre 0.439 y 0.449, unos 0.02 arriba de los baselines; XGBoost v1 queda apenas abajo.*
 
 # 5. LightGBM
 
@@ -268,7 +269,7 @@ Es la única familia de modelos del equipo que no es de árboles. En datos tabul
 1. **Ninguna v2 es claramente mejor que su v1.** LightGBM v2 mejora algo en OOF y empeora en Kaggle; CatBoost v2 y la red v2 empatan en RMSE y bajan algo en QWK. Todas las diferencias están dentro del ruido.
 2. **El paso de predicción continua a clase es la parte más frágil.** Las diferencias de QWK entre versiones se explican más por los umbrales, sobre todo el corte entre las clases 1 y 2, que por las predicciones continuas, que en LightGBM tienen una correlación de 0.99 entre versiones.
 3. **La red neuronal v2 entrena mejor, pero no predice mejor.** Corrige el sobreajuste y mejora levemente el RMSE, con un QWK empatado.
-4. **El techo lo marcan las features.** Los tres modelos finales quedan entre 0.439 y 0.449 de QWK OOF, unos 0.02 arriba de los baselines. Más ganancia probablemente requiera features nuevas o combinar los modelos, no ajustar más cada algoritmo.
+4. **El techo lo marcan las features.** Los tres modelos de este informe quedan entre 0.439 y 0.449 de QWK OOF (y XGBoost en 0.434), unos 0.01–0.02 arriba de los baselines. Más ganancia probablemente requiera features nuevas o combinar los modelos, no ajustar más cada algoritmo.
 
 **Implicancias para el ensamble.** El notebook de ensamble combina las **predicciones continuas** de los modelos y **vuelve a ajustar los umbrales** sobre la combinación. Por eso los problemas de umbrales de cada versión no se trasladan al ensamble, y lo más pertinente para elegir es el RMSE OOF. Como las dos versiones de cada modelo guardan sus archivos con el mismo nombre (`oof_<modelo>.csv`, `test_<modelo>.csv`), hay que agregar como input **una sola versión por modelo**:
 
@@ -300,5 +301,6 @@ Las versiones elegidas tienen que estar guardadas en Kaggle con *Save & Run All*
 - **Red neuronal:** Kaggle; v1 en CPU, v2 en GPU. PyTorch, pérdida MSE, AdamW, `ReduceLROnPlateau` (factor 0.5, paciencia 3). Semillas 42, 43 y 44 en las dos versiones.
 - **Scores de Kaggle:** *Late Submission* del `submission.csv` de cada notebook (9 de diciembre de 2026). La competencia está cerrada y solo devuelve el Private Score.
 - **Análisis adicionales de LightGBM** (correlaciones, distribución de clases, *bootstrap*, umbrales alternativos): calculados sobre `oof_lgbm.csv`, `test_lgbm.csv` y `submission.csv` de cada versión, con las etiquetas de `train.csv` de la competencia. El *bootstrap* usa 1.000 réplicas, remuestreando rescatistas completos hasta ~3.972 mascotas.
+- **XGBoost:** solo se usa su QWK y RMSE OOF (notebook `03_xgb.ipynb`), como referencia en la Tabla 2 y la Figura 1.
 - **Datos de CatBoost y de la red neuronal:** QWK, RMSE, umbrales, mejores iteraciones o épocas, matrices de confusión e importancias, tal como los imprimen los notebooks. El RMSE OOF de CatBoost se reconstruyó del RMSE por fold.
 - **Figuras:** las Figuras 2 a 5 son las del informe original de LightGBM. Las Figuras 8 y 9 son los gráficos originales de los notebooks. Las Figuras 1, 6, 7 y 10 se generaron a partir de los valores impresos por los notebooks.
