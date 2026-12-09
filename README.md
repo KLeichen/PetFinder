@@ -140,7 +140,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 
 | Fecha | Persona | Fase | Modelo | Versión | Cambio | QWK OOF | LB |
 |---|---|---|---|---|---|---|---|
-| 2026-12-09 | Kevin | Baseline | Random Forest | v1 | todas (00 + 01) + TE, 600 árboles, leaf=8, max_features=0.33 | 0.4208 | |
+| 2026-12-09 | Kevin | Baseline | Random Forest | v1 | todas (00 + 01) + TE, 600 árboles, leaf=8, max_features=0.33 | 0.4208 | 0.39375 |
 | 2026-12-09 | Santi | Baseline | Regresión Logística | v1 | — | 0.4248 | 0.39848 |
 | 2026-12-09 | Pia | Final | LightGBM | v1 | Regresión, hiperparámetros de la plantilla, sin features propias (QWK por fold 0.408–0.483) | 0.4435 | 0.42647 |
 | 2026-12-09 | Pia | Final | LightGBM | v2 | 5 semillas, más regularización (31 hojas), Breed1/Breed2/State numéricas, selección de features dentro de cada fold (~205 de 283); RMSE 1.0415 (QWK por fold 0.430–0.495) | 0.4490 | 0.41232 |
