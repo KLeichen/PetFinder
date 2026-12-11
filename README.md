@@ -149,7 +149,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 | 2026-12-09 | Pia | Final | XGBoost | v1 | Regresión, hiperparámetros de la plantilla (depth 7, lr 0.01), sin features propias; RMSE 1.0482 (QWK por fold 0.402–0.460) | 0.4343 | |
 | 2026-12-09 | Candelaria | Final | Red neuronal | v1 | MLP en PyTorch (512-256-64, dropout 0.3), embeddings para categóricas, QuantileTransformer en numéricas, 3 semillas, CPU; RMSE 1.0457 (QWK por fold 0.408–0.476). Sobreajusta rápido: mejor época entre la 1 y la 4 | 0.4438 || 0.40973 |
 | 2026-12-09 | Candelaria | Final | Red neuronal | v2 | Más regularización: red 256-128, dropout 0.5, lr 3e-4, weight decay 1e-2, lotes de 512, paciencia 12; GPU. Ya no sobreajusta (mejor época 8–27, promedio 16) y baja el RMSE a 1.0442, pero el QWK queda empatado con v1 (QWK por fold 0.415–0.480; sube en 2 de 5) | 0.4414 | |
-| | | Ensamble | — | | | | |
+| 2026-12-11 | Kevin | Ensamble | LightGBM v1 + CatBoost v1 + XGBoost v1 | v1 | Pesos que minimizan el RMSE OOF (CatBoost 0.521, LightGBM 0.316, XGBoost 0.163), umbrales promediados en 30 bootstraps por rescatista; RMSE OOF 1.0406 (promedio simple 1.0411). Sin la red neuronal (faltaban sus archivos). QWK OOF con pesos y umbrales validados por fold: 0.4487 (0.4501 ajustando sobre todo el OOF) | 0.4487 | |
 
 #### Detalle: Random Forest (`02_rf`, v1)
 
