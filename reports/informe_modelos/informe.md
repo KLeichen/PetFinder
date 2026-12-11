@@ -1,13 +1,13 @@
 ---
-title: "PetFinder.my Adoption Prediction — Informe de los modelos: LightGBM, CatBoost, red neuronal, XGBoost y baseline de regresión logística"
-author: "Pia (LightGBM y XGBoost), Candelaria (CatBoost y red neuronal) y Santi (regresión logística) — equipo PetFinder"
+title: "PetFinder.my Adoption Prediction — Informe de los modelos: LightGBM, CatBoost, red neuronal, XGBoost y baselines de regresión logística y Random Forest"
+author: "Pia (LightGBM y XGBoost), Candelaria (CatBoost y red neuronal) Santi (regresión logística) y Kevin (Random Forest) — equipo PetFinder"
 date: "9 de diciembre de 2026"
 lang: es
 ---
 
 # Resumen ejecutivo
 
-El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, de 0 a 4) con la métrica Quadratic Weighted Kappa (QWK). Este informe documenta los cuatro modelos finales del equipo, entrenados con las mismas features y los mismos folds: **LightGBM**, **CatBoost** y una **red neuronal**, cada uno en dos versiones, y **XGBoost**, por ahora en una sola versión. En las tres comparaciones de versiones, la v2 intenta mejorar a la v1 con más semillas, más regularización o información nueva. También documenta el baseline de **regresión logística** (sección 9), que fija el piso que los modelos finales tienen que superar.
+El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, de 0 a 4) con la métrica Quadratic Weighted Kappa (QWK). Este informe documenta los cuatro modelos finales del equipo, entrenados con las mismas features y los mismos folds: **LightGBM**, **CatBoost** y una **red neuronal**, cada uno en dos versiones, y **XGBoost**, por ahora en una sola versión. En las tres comparaciones de versiones, la v2 intenta mejorar a la v1 con más semillas, más regularización o información nueva. También documenta los dos baselines, **regresión logística** (sección 9) y **Random Forest** (sección 10), que fijan el piso que los modelos finales tienen que superar.
 
 **Tabla 1: resumen de resultados.**
 
@@ -18,6 +18,7 @@ El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, 
 | Red neuronal | **0.4438** → 0.4414 | 1.0457 → **1.0442** | 0.40973 → pendiente | No: entrena mejor, QWK empatado |
 | XGBoost | 0.4343 (solo v1) | 1.0482 | 0.41258 | — (sin v2; queda debajo de LightGBM en los 5 folds) |
 | *Baseline:* regresión logística | 0.4248 (solo v1) | 1.0689 | 0.39848 | — (piso de referencia; todos los modelos finales la superan) |
+| *Baseline:* Random Forest | 0.4208 (solo v1) | 1.0601 | 0.39375 | — (piso de referencia; empata con la regresión logística) |
 
 Tres conclusiones atraviesan los tres modelos:
 
@@ -68,7 +69,7 @@ Todos los modelos parten de la plantilla del equipo (`xx_modelo_PLANTILLA`) y co
 | Red neuronal | v1 | 0.4438 | 1.0457 | 0.40973 |
 | Red neuronal | v2 | 0.4414 | 1.0442 | pendiente |
 
-*Datos de los baselines tomados de la tabla de resultados del README del equipo y, en el caso de la regresión logística, del notebook `02_logreg`, que se analiza en la sección 9; los de XGBoost, del notebook `03_xgb`, que todavía no tiene versión 2 y se analiza en la sección 8. El RMSE OOF de CatBoost y el de la regresión logística se reconstruyeron a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales.*
+*Datos de los baselines tomados de la tabla de resultados del README del equipo y, en el caso de la regresión logística, del notebook `02_logreg`, que se analiza en la sección 9, y en el del Random Forest, del notebook `02_rf`, que se analiza en la sección 10; los de XGBoost, del notebook `03_xgb`, que todavía no tiene versión 2 y se analiza en la sección 8. El RMSE OOF de CatBoost y el de la regresión logística se reconstruyeron a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales.*
 
 ![Figura 1](figuras/fig1_qwk_equipo.png)
 
@@ -361,7 +362,7 @@ Hay que tener cuidado con esta comparación: **XGBoost mide la importancia como 
 
 ## 9.1 Para qué sirve un baseline
 
-Los baselines (`02_*`) no entran al ensamble: fijan el **piso de QWK** que cualquier modelo final tiene que superar. Si un modelo complejo no le gana con claridad a uno simple con las mismas features y los mismos folds, la complejidad no se justifica. El equipo tiene dos: un Random Forest (`02_rf`) y una regresión logística (`02_logreg`), que se documenta acá.
+Los baselines (`02_*`) no entran al ensamble: fijan el **piso de QWK** que cualquier modelo final tiene que superar. Si un modelo complejo no le gana con claridad a uno simple con las mismas features y los mismos folds, la complejidad no se justifica. El equipo tiene dos: una regresión logística (`02_logreg`), que se documenta en esta sección, y un Random Forest (`02_rf`), que se documenta en la sección 10.
 
 La regresión logística es el modelo más simple del equipo: es **lineal**, así que no puede capturar interacciones entre variables (por ejemplo, que la edad pese distinto según la raza) salvo que ya vengan armadas como features. Justamente por eso es una buena referencia: mide cuánto se puede sacar de las 283 features sin ningún modelo no lineal.
 
@@ -404,7 +405,7 @@ La regresión logística es el modelo más simple del equipo: es **lineal**, as�
 
 *Figura 14: RMSE de validación por fold de los dos baselines y de LightGBM v1. La regresión logística queda peor que LightGBM en los 5 folds; la diferencia es muy grande en el fold 0 (+0.047) y chica en los folds 3 y 4. Contra el Random Forest, pierde en los folds 0 a 2 y gana en el 3 y el 4.*
 
-**a) Es el mejor baseline en QWK, pero el peor modelo en RMSE.** Con 0.4248 de QWK OOF supera al Random Forest (0.4208) y también en Kaggle (0.39848 contra 0.39375). Sin embargo, su RMSE OOF (1.0689) es el más alto de todos los modelos del equipo. Es el mismo fenómeno que se vio entre versiones de los modelos finales (sección 10): el QWK suma el efecto del modelo y el de los umbrales, y dos modelos con RMSE distinto pueden terminar con el QWK invertido. La diferencia de QWK entre los dos baselines (0.004) es además mucho menor que el ruido entre folds (~0.028), así que en la práctica **los dos baselines empatan**.
+**a) Es el mejor baseline en QWK, pero el peor modelo en RMSE.** Con 0.4248 de QWK OOF supera al Random Forest (0.4208) y también en Kaggle (0.39848 contra 0.39375). Sin embargo, su RMSE OOF (1.0689) es el más alto de todos los modelos del equipo. Es el mismo fenómeno que se vio entre versiones de los modelos finales (sección 11): el QWK suma el efecto del modelo y el de los umbrales, y dos modelos con RMSE distinto pueden terminar con el QWK invertido. La diferencia de QWK entre los dos baselines (0.004) es además mucho menor que el ruido entre folds (~0.028), así que en la práctica **los dos baselines empatan**.
 
 Una explicación posible de por qué ordena bien las clases aunque su RMSE sea alto: la regresión logística no minimiza el error cuadrático, sino la pérdida logarítmica de cada clase. Su predicción continua (el valor esperado) no está optimizada para quedar cerca del valor real, pero sí para ordenar a las mascotas por probabilidad de adopción lenta, que es lo que aprovechan los umbrales.
 
@@ -427,29 +428,129 @@ Una explicación posible de por qué ordena bien las clases aunque su RMSE sea a
 - Probar algunos valores de `C` (0.05 a 1) con los mismos folds.
 - Imprimir el QWK por fold, como el resto de los notebooks, para poder comparar fold a fold.
 
-# 10. Comparación entre modelos
+# 10. Baseline: Random Forest
+
+## 10.1 Por qué un Random Forest
+
+El Random Forest es el segundo baseline del equipo y complementa a la regresión logística: también es un modelo simple de entrenar, pero **no es lineal**. Entrena muchos árboles de decisión **en paralelo e independientes**, cada uno sobre una muestra distinta de filas y mirando una parte de las features en cada división, y promedia sus predicciones. Por eso capta interacciones entre variables sin que haya que armarlas a mano.
+
+La diferencia con los *boostings* (LightGBM, CatBoost, XGBoost) es que estos entrenan los árboles **en secuencia**, y cada árbol nuevo corrige los errores de los anteriores. Comparar el Random Forest con LightGBM mide cuánto aporta esa corrección secuencial con las mismas features y los mismos folds.
+
+## 10.2 Cómo se armó
+
+`02_rf` es una copia de la plantilla con `MODELO = 'rf'`. A diferencia de la regresión logística, sí tiene cambios propios en las secciones ✏️, y además agrega secciones de análisis al final que no modifican lo que se guarda:
+
+1. **Features:** las 283 del `01`. El flag `FEATURE_SET` permite usar solo las 171 del `00`.
+2. **Target encoding** de las categóricas de alta cardinalidad (`Breed1`, `Breed2`, `State`, `Color1`, `Color2`, `Color3`): cada categoría se reemplaza por el promedio de `AdoptionSpeed` de sus mascotas. Como usa el target, se calcula **dentro de cada fold**, respetando la regla del equipo:
+   - Para las filas de validación y test, el promedio sale de todo el train del fold.
+   - Para las filas de entrenamiento, sale de un `GroupKFold(5)` interno agrupado por rescatista: cada fila se codifica con un promedio que no incluye a su propio rescatista. Así el modelo no aprende de un valor que "ya conoce" la respuesta.
+   - Se suaviza hacia la media global con un peso de 20 casos, para que las categorías con pocas mascotas no queden con valores extremos.
+3. **Formato:** el Random Forest de scikit-learn solo acepta números, así que las categóricas pasan a códigos enteros y los faltantes a −1.
+4. **Modelo:** `RandomForestRegressor`, en regresión como los modelos finales, con los mismos 4 umbrales optimizados al final.
+5. **Análisis extra:** diagnóstico OOF por fold, importancia por impureza y por permutación, y una **ablación** que entrena el mismo modelo con distintos conjuntos de features.
+
+**Tabla 12: hiperparámetros del Random Forest.** No se hizo búsqueda: el notebook trae una grilla chica (`RUN_TUNING`), pero está apagada.
+
+| Parámetro | Valor | Qué controla |
+|---|---|---|
+| `n_estimators` | 600 | Cantidad de árboles. En un Random Forest más árboles no sobreajustan, solo estabilizan el promedio; 600 es un valor holgado. |
+| `min_samples_leaf` | 8 | Casos mínimos por hoja. Hojas más grandes dan predicciones más suaves y menos sobreajuste; el default (1) deja árboles que memorizan casos individuales. |
+| `max_features` | 0.33 | Fracción de features que mira cada división. Un tercio es la regla habitual en regresión: hace que los árboles sean distintos entre sí, que es lo que reduce el error al promediar. |
+| `TE_SMOOTHING` | 20 | Peso de la media global en el target encoding. |
+| Semilla | 42 | La común del equipo. |
+
+## 10.3 Resultados
+
+**Tabla 13: el Random Forest frente al otro baseline y a LightGBM v1.**
+
+| | Random Forest | Regresión logística | LightGBM v1 |
+|---|---|---|---|
+| QWK OOF | 0.4208 | 0.4248 | **0.4435** |
+| RMSE OOF | 1.0601 | 1.0689 | **1.0441** |
+| QWK por fold | 0.385 – 0.460 | — | 0.408 – 0.483 |
+| RMSE por fold | 1.045 – 1.098 | 1.046 – 1.088 | 1.033 – 1.079 |
+| Umbrales optimizados | 0.33 · 2.21 · 2.50 · 2.86 | 0.48 · 2.01 · 2.43 · 3.07 | 0.40 · 2.07 · 2.50 · 2.94 |
+| QWK Kaggle (Private) | 0.39375 | 0.39848 | **0.42647** |
+| Caída OOF → Kaggle | −0.027 | −0.026 | −0.017 |
+
+*El QWK por fold usa los umbrales globales, igual que en los demás modelos.*
+
+![Figura 15](figuras/fig15_rf_qwk_por_fold_y_ablacion.png)
+
+*Figura 15: a la izquierda, QWK de validación por fold del Random Forest y de LightGBM v1: el Random Forest queda debajo en los 5 folds, por 0.019 a 0.029. A la derecha, la ablación: las features del `01` suben el QWK OOF de 0.407 a 0.421, y el target encoding no cambia nada.*
+
+**a) Queda debajo de LightGBM de forma pareja.** El Random Forest pierde contra LightGBM v1 en los **5 folds**, tanto en QWK (de −0.019 a −0.029, Figura 15) como en RMSE (de +0.012 a +0.021). Es una diferencia más grande y más regular que la que hay entre versiones de un mismo modelo (secciones 5 a 7), así que, a diferencia de esas comparaciones, acá sí se puede decir que LightGBM es mejor. Como los dos modelos usan las mismas features y los mismos folds, esa ventaja viene del algoritmo: los árboles en secuencia de un *boosting* corrigen errores que un promedio de árboles independientes no corrige.
+
+**b) Las features del `01` aportan; el target encoding, no.** La ablación (Figura 15, derecha) entrena el mismo Random Forest con tres conjuntos de features:
+
+- Pasar de las 171 features del `00` a las 283 del `00` + `01` sube el QWK OOF en **+0.014** (0.4069 → 0.4213) y baja el RMSE de 1.0676 a 1.0601. Es la confirmación más directa de que el `01` (embeddings de imagen y texto, calidad de imagen, features relativas) mejora la predicción.
+- Agregar el target encoding deja el RMSE **exactamente igual** (1.0601) y el QWK prácticamente igual (−0.0005, dentro del ruido). Una explicación probable es que la información de la raza y del estado ya está en features no supervisadas del `00`, como el promedio de edad o de tarifa por raza y la frecuencia de cada raza. Coincide con que las 6 columnas de target encoding suman apenas el **2,5 %** de la importancia del modelo.
+
+Los umbrales de cada configuración se ajustan sobre su propio OOF, así que los tres QWK son algo optimistas en la misma medida y la comparación sigue siendo justa.
+
+**c) Comprime las predicciones hacia el medio.** El Random Forest promedia hojas de al menos 8 casos en 600 árboles, y eso empuja las predicciones hacia la media. En el OOF, la mediana de la predicción continua es casi igual para las clases reales 0 a 3 (de 2.2 a 2.4), y solo la clase 4 se separa con claridad (2.8) (Figura 16, derecha). Con predicciones tan juntas, los umbrales también quedan muy juntos:
+
+- Las clases 2 y 3 se reparten entre cortes que están a solo 0.29 y 0.36 de distancia (2.21 · 2.50 · 2.86).
+- El corte entre las clases 1 y 2 queda en **2.21**, por encima del rango de 1.98 a 2.17 de los modelos finales (Figura 7). Por eso manda más mascotas a la clase 1: el **28 %** del OOF, contra el 20,6 % real, y deja la clase 4 corta (22,6 % contra 28 %) (Figura 16, centro).
+- Acierta bien las puntas: el 49 % de la clase 1 y el 47 % de la 4. En el medio acierta poco: el 30 % de la clase 2 y el 26 % de la 3, que se confunde sobre todo con la 2 (Figura 16, izquierda). Como todos los modelos, no predice la clase 0.
+
+![Figura 16](figuras/fig16_rf_diagnostico_oof.png)
+
+*Figura 16: diagnóstico OOF del Random Forest (gráfico original del notebook `02_rf`). Izquierda: matriz de confusión normalizada por fila. Centro: distribución de clases real y predicha. Derecha: predicción continua por clase real, con los umbrales en líneas punteadas.*
+
+**d) Usa las mismas variables que los boostings.** Las features del `01` suman el **52,5 %** de la importancia por impureza. Las más importantes son las mismas que en LightGBM, CatBoost y XGBoost: la edad relativa a la raza (`age_pct_in_breed`, primera por lejos), la diferencia de edad con el promedio de la raza (`age_vs_breed_mean`) y el embedding de la foto (`img_emb_4`).
+
+La importancia por impureza favorece a las variables continuas con muchos valores distintos, así que el notebook la contrasta con la **importancia por permutación**: en el último fold, se mezcla una feature por vez y se mide cuánto empeora el RMSE (Figura 17).
+
+- Las tres primeras se confirman: mezclar `age_pct_in_breed` empeora el RMSE en 0.012, e `img_emb_4`, en 0.008.
+- En cambio, **14 de las 25** features más importantes por impureza casi no mueven el RMSE al mezclarlas (menos de 0.001). Entre ellas hay varias de las etiquetas de imagen (`imgall_label_score_max_max`, 6ª por impureza) y de los agregados por rescatista.
+- `rescuer_same_breed_ratio` da negativo: el modelo predice algo mejor con esa feature mezclada.
+
+![Figura 17](figuras/fig17_rf_permutacion.png)
+
+*Figura 17: aumento del RMSE al permutar cada una de las 25 features más importantes por impureza, en la validación del último fold (gráfico original del notebook `02_rf`). ★ = feature del `01`; ◆ = target encoding.*
+
+**e) Pasa a Kaggle como el otro baseline.** Con 0.39375 en el Private, cae −0.027 desde el OOF, casi lo mismo que la regresión logística (−0.026) y algo más que LightGBM v1 (−0.017). Como se discutió en la sección 9.3, con un ruido de ±0.018 en el test no se puede decir que generalice peor: lo firme es que los dos baselines quedan ~0.03 debajo de LightGBM v1 también en Kaggle.
+
+## 10.4 Conclusiones sobre el Random Forest
+
+1. **Cumple su rol de piso.** Todos los modelos finales lo superan en QWK OOF (de +0.014 con XGBoost a +0.028 con LightGBM v2), y LightGBM v1 le gana en los 5 folds en QWK y en RMSE.
+2. **Empata con la regresión logística.** Gana en RMSE (1.0601 contra 1.0689) y pierde en QWK (0.4208 contra 0.4248) y en Kaggle (0.39375 contra 0.39848), siempre por diferencias dentro del ruido. Que un modelo no lineal no le gane con claridad a uno lineal indica que la mayor parte de la señal ya está en las features, y que lo que suman los modelos finales viene del *boosting* más que de la no linealidad en sí.
+3. **Su ablación es la mejor evidencia de que el `01` sirve.** Entrena el mismo modelo, con los mismos folds, con y sin las features del `01`, y estas suman +0.014 de QWK OOF.
+4. **El target encoding no hace falta.** No mejora nada, y es la única parte del pipeline que usa el target para construir features. Sacarlo simplifica el modelo y elimina un riesgo de fuga, aunque en este notebook está bien implementado.
+5. **No entra al ensamble.** La plantilla de ensamble no mezcla los baselines y, además, sus predicciones son las más comprimidas del equipo.
+
+**Mejoras posibles, si se quisiera un baseline más fuerte** (no son prioridad para el trabajo):
+
+- Prender `RUN_TUNING`: la grilla de `min_samples_leaf` × `max_features` ya está armada. Hojas más chicas (3 a 5) podrían descomprimir las predicciones.
+- Sacar el target encoding, que no aporta.
+- Probar `ExtraTreesRegressor`, que elige los cortes al azar y suele ser más rápido y algo más diverso que el Random Forest.
+
+# 11. Comparación entre modelos
 
 - **Los umbrales son el punto débil de todos.** En LightGBM, la v2 gana en RMSE pero pierde en Kaggle por el corte entre las clases 1 y 2. En CatBoost, la v2 empata en RMSE pero pierde en QWK por el mismo corte. Ese umbral varía entre 1.98 y 2.17 entre versiones (Figura 7), y un corrimiento de 0.1 mueve entre 6 y 8 puntos porcentuales de mascotas de una clase a otra.
 - **El RMSE es la medida más estable para comparar versiones.** En las tres comparaciones, el RMSE de la v2 es igual o algo mejor que el de la v1 (−0.0026, −0.0004 y −0.0015), mientras que el QWK sube en un caso y baja en dos. El QWK suma el efecto del modelo y el de los umbrales; el RMSE mide solo el modelo.
 - **Las mismas variables dominan en los tres boostings.** En LightGBM, CatBoost y XGBoost, las más importantes son `age_pct_in_breed`, `img_emb_4` y agregados por rescatista y por raza. Las features del `01` ocupan casi la mitad de los primeros puestos.
-- **Los boostings predicen casi lo mismo.** La correlación entre las predicciones OOF de XGBoost y LightGBM es de 0.96–0.97, y entre las dos versiones de LightGBM, de 0.98. Para el ensamble, lo más diverso probablemente sea la red neuronal, que es la única que no usa árboles. *No se pudo calcular su correlación con los demás porque sus archivos de salida no se guardaron (sección 11).*
+- **Los boostings predicen casi lo mismo.** La correlación entre las predicciones OOF de XGBoost y LightGBM es de 0.96–0.97, y entre las dos versiones de LightGBM, de 0.98. Para el ensamble, lo más diverso probablemente sea la red neuronal, que es la única que no usa árboles. *No se pudo calcular su correlación con los demás porque sus archivos de salida no se guardaron (sección 12).*
 - **El texto de la descripción ya está aprovechado.** La selección de features de LightGBM v2 descartó casi todas las palabras clave de la descripción, y el texto crudo en CatBoost v2 no mejoró la predicción. La información útil del texto ya está en las features del `01`.
 - **Promediar semillas no alcanza para mejorar el QWK.** Las tres v2 promedian varias semillas (5 en LightGBM, 3 en CatBoost y 3 en la red, que ya las usaba en la v1), pero solo LightGBM mejoró en OOF, y cambiando varias cosas a la vez.
+- **Las features pesan más que el algoritmo, pero el *boosting* suma.** La ablación del Random Forest muestra que las features del `01` agregan +0.014 de QWK OOF. Con las mismas features, los dos baselines empatan entre sí, y los *boostings* les sacan 0.01–0.03.
 - **Ningún modelo predice la clase 0.** Con los umbrales optimizados, el primer corte queda entre 0.34 y 0.46 en todas las versiones, por debajo de casi todas las predicciones. Para el QWK el costo es bajo, porque confundir 0 con 1 penaliza poco, pero ningún modelo sirve para identificar las adopciones del mismo día.
 
-# 11. Discusión y limitaciones
+# 12. Discusión y limitaciones
 
 - **Una sola submission por versión.** El score de Kaggle es una única medición sobre ~4.000 mascotas, con un ruido de ±0.018. Comparar versiones con una sola submission cada una es poco confiable para diferencias de este tamaño.
 - **Varios cambios a la vez.** Ninguna v2 cambia una sola cosa: LightGBM cambia cinco aspectos, CatBoost dos más el hardware, y la red seis hiperparámetros más el hardware. No se puede atribuir el resultado a ningún cambio en particular. LightGBM (`SEEDS`, `HIGH_CARD_AS_NUM`, `SELECT_FEATURES`) y CatBoost (`N_SEEDS`, `USAR_TEXTO`) tienen flags para separar los efectos, pero esas corridas no se hicieron.
 - **CPU vs. GPU.** Las v2 de CatBoost y de la red corrieron en GPU, y sus v1 en CPU. CatBoost y PyTorch no dan exactamente lo mismo en los dos, y para diferencias de milésimas eso solo ya puede mover el resultado.
 - **Pocas observaciones para comparar.** Con 5 folds, cualquier prueba de diferencias por fold tiene muy poca potencia.
 - **La regresión logística se analizó solo con lo que imprime el notebook.** No hay QWK por fold ni se analizaron sus archivos `oof_logreg.csv` y `test_logreg.csv`, así que no se pudo comparar su QWK fold a fold ni calcular su correlación con los demás modelos.
+- **Los baselines no se ajustaron.** Ni la regresión logística ni el Random Forest tuvieron búsqueda de hiperparámetros: el Random Forest trae una grilla (`RUN_TUNING`) que quedó apagada. Su distancia a los modelos finales puede estar algo exagerada.
 - **XGBoost tiene una sola versión.** No se probó ninguna otra configuración, así que no se puede saber si su resultado más bajo es propio del algoritmo o de los hiperparámetros de la plantilla.
 - **Análisis desparejos entre modelos.** Para LightGBM y XGBoost se analizaron las predicciones OOF y de test (correlaciones, *bootstrap*, umbrales alternativos, mezclas). Para CatBoost y la red neuronal, este análisis se hizo con los notebooks descargados, que no incluyen los archivos de salida (`oof_*.csv`, `test_*.csv`). Por eso para esos modelos solo se usa lo que imprimen los notebooks, y en Kaggle solo se enviaron las v1 (CatBoost 0.41816, red neuronal 0.40973). Las versiones guardadas en Kaggle sí tienen esos archivos.
 - **Optimismo de la validación.** Los umbrales y el *early stopping* se ajustan sobre los mismos folds que se evalúan. Esto infla el QWK OOF (~0.004–0.005 según la estimación de LightGBM) de forma parecida en todos los modelos, así que la comparación sigue siendo válida, pero el valor absoluto es optimista.
 - **Fuga de información.** Ninguna feature usa el target fuera de los folds; la selección de features de LightGBM, el texto de CatBoost y el preprocesamiento de la red se ajustan dentro de cada fold, y los folds agrupan por rescatista. No se detectaron fugas.
 
-# 12. Conclusiones y trabajo futuro
+# 13. Conclusiones y trabajo futuro
 
 **Conclusiones**
 
@@ -459,6 +560,7 @@ Una explicación posible de por qué ordena bien las clases aunque su RMSE sea a
 4. **El techo lo marcan las features.** LightGBM, CatBoost y la red quedan entre 0.439 y 0.449 de QWK OOF (y XGBoost en 0.434), unos 0.01–0.02 arriba de los baselines. Más ganancia probablemente requiera features nuevas o combinar los modelos, no ajustar más cada algoritmo.
 5. **XGBoost, con la configuración de la plantilla, es el modelo final más bajo.** Pierde contra LightGBM v1 en los 5 folds, en QWK y en RMSE, y también en Kaggle (0.41258 contra 0.42647). La causa probable son árboles más profundos y poco regularizados; una v2 más regularizada debería acercarlo a LightGBM.
 6. **El baseline lineal ya captura buena parte de la señal.** La regresión logística, sin ajustar, llega a 0.4248 de QWK OOF (el mejor baseline, empatado en la práctica con el Random Forest) y 0.39848 en Kaggle. Todos los modelos finales la superan en QWK y en RMSE en los 5 folds, pero la distancia es de 0.01–0.02 de QWK: la mayor parte de la señal ya está en las features.
+7. **El Random Forest confirma que el `01` sirve y que el target encoding sobra.** Las features del `01` le suman +0.014 de QWK OOF, y el target encoding no cambia nada. Con las mismas features, LightGBM v1 le gana en los 5 folds.
 
 **Implicancias para el ensamble.** El notebook de ensamble combina las **predicciones continuas** de los modelos y **vuelve a ajustar los umbrales** sobre la combinación. Por eso los problemas de umbrales de cada versión no se trasladan al ensamble, y lo más pertinente para elegir es el RMSE OOF. Como las dos versiones de cada modelo guardan sus archivos con el mismo nombre (`oof_<modelo>.csv`, `test_<modelo>.csv`), hay que agregar como input **una sola versión por modelo**:
 
@@ -495,5 +597,6 @@ Las versiones elegidas tienen que estar guardadas en Kaggle con *Save & Run All*
 - **XGBoost:** notebook `03_xgb.ipynb` (en Kaggle: `xgboost`). Kaggle, CPU. Regresión (`reg:squarederror`), `learning_rate` 0.01, `max_depth` 7, `subsample` 0.8, `colsample_bytree` 0.6, `tree_method` `hist`, categóricas nativas, hasta 5.000 árboles con *early stopping* de 200 rondas. Semilla 42.
 - **Análisis adicionales de XGBoost** (correlación con LightGBM, distribución de clases en test, *bootstrap* contra LightGBM v1, mezclas y umbrales alternativos): calculados sobre `oof_xgb.csv`, `test_xgb.csv` e `importancias_xgb.csv` de la versión guardada en Kaggle, con el mismo procedimiento que para LightGBM. El QWK y el RMSE por fold son los que imprime el notebook. Las Figuras 11 a 13 se generaron a partir de esos archivos.
 - **Regresión logística:** notebook `02_logreg.ipynb`, copia de la plantilla con `MODELO = 'logreg'` y sin otros cambios. Kaggle, CPU. `LogisticRegression` multinomial (`C` 0.5, `max_iter` 2000), *one-hot* de las categóricas con `min_frequency` 20, numéricas estandarizadas con faltantes en −1; predicción continua = valor esperado de la clase. Semilla 42. El RMSE OOF se reconstruyó del RMSE por fold; la Figura 14 usa el RMSE por fold que imprimen `02_logreg`, `02_rf` y `03_lgbm`.
+- **Random Forest:** notebook `02_rf.ipynb`. Kaggle, CPU. `RandomForestRegressor` (600 árboles, `min_samples_leaf` 8, `max_features` 0.33) sobre las 283 features del `01`, con target encoding de `Breed1`, `Breed2`, `State` y los tres colores calculado dentro de cada fold (suavizado 20, `GroupKFold` interno por rescatista). Semilla 42. Las métricas, la ablación y las importancias son las que imprime el notebook. La Figura 15 se generó a partir de esos valores y del QWK por fold de `03_lgbm`; las Figuras 16 y 17 son los gráficos originales del notebook.
 - **Datos de CatBoost y de la red neuronal:** QWK, RMSE, umbrales, mejores iteraciones o épocas, matrices de confusión e importancias, tal como los imprimen los notebooks. El RMSE OOF de CatBoost se reconstruyó del RMSE por fold.
 - **Figuras:** las Figuras 2 a 5 son las del informe original de LightGBM. Las Figuras 8 y 9 son los gráficos originales de los notebooks. Las Figuras 1, 6, 7 y 10 se generaron a partir de los valores impresos por los notebooks.
