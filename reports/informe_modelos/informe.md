@@ -16,7 +16,7 @@ El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, 
 | LightGBM | 0.4435 → **0.4490** | 1.0441 → **1.0415** | **0.42647** → 0.41232 | Algo mejor en OOF, peor en Kaggle: no concluyente |
 | CatBoost | **0.4468** → 0.4393 | 1.0431 → **1.0427** | 0.41816 → pendiente | No: QWK peor, RMSE empatado |
 | Red neuronal | **0.4438** → 0.4414 | 1.0457 → **1.0442** | 0.40973 → pendiente | No: entrena mejor, QWK empatado |
-| XGBoost | 0.4343 (solo v1) | 1.0482 | pendiente | — (sin v2; queda debajo de LightGBM en los 5 folds) |
+| XGBoost | 0.4343 (solo v1) | 1.0482 | 0.41258 | — (sin v2; queda debajo de LightGBM en los 5 folds) |
 | *Baseline:* regresión logística | 0.4248 (solo v1) | 1.0689 | 0.39848 | — (piso de referencia; todos los modelos finales la superan) |
 
 Tres conclusiones atraviesan los tres modelos:
@@ -62,7 +62,7 @@ Todos los modelos parten de la plantilla del equipo (`xx_modelo_PLANTILLA`) y co
 | Baseline: Regresión Logística | v1 | 0.4248 | 1.0689 | 0.39848 |
 | LightGBM | v1 | 0.4435 | 1.0441 | **0.42647** |
 | LightGBM | v2 | **0.4490** | **1.0415** | 0.41232 |
-| XGBoost | v1 | 0.4343 | 1.0482 | pendiente |
+| XGBoost | v1 | 0.4343 | 1.0482 | 0.41258 |
 | CatBoost | v1 | 0.4468 | 1.0431 | 0.41816 |
 | CatBoost | v2 | 0.4393 | 1.0427 | pendiente |
 | Red neuronal | v1 | 0.4438 | 1.0457 | 0.40973 |
@@ -303,7 +303,7 @@ El notebook `03_xgb` es una copia de la plantilla del equipo (`xx_modelo_PLANTIL
 | Árboles por fold (*early stopping*) | 783 – 1.238 | 635 – 973 | 684 – 1.490 |
 | Umbrales optimizados | 0.41 · 2.12 · 2.47 · 2.93 | 0.40 · 2.07 · 2.50 · 2.94 | 0.46 · 2.17 · 2.48 · 2.89 |
 | QWK OOF con umbrales por distribución | 0.4325 | 0.4424 | 0.4479 |
-| QWK Kaggle (Private) | pendiente | **0.42647** | 0.41232 |
+| QWK Kaggle (Private) | 0.41258 | **0.42647** | 0.41232 |
 
 **a) XGBoost queda debajo de LightGBM de forma consistente.** Con los hiperparámetros de la plantilla, XGBoost es el más bajo de los modelos finales en QWK OOF (0.4343), aunque supera con claridad a los baselines (0.4208 y 0.4248). Contra LightGBM v1, que usa la misma lógica de configuración, **pierde en los 5 folds, tanto en QWK como en RMSE** (Figura 11).
 
@@ -318,6 +318,8 @@ A diferencia de las comparaciones v1 contra v2 de las secciones anteriores, acá
 - En un *bootstrap* por rescatista con el tamaño del test (1.000 réplicas, igual que en la sección 5.2), XGBoost queda debajo de LightGBM v1 en el **92 %** de las réplicas. La diferencia media es −0.0093, con un intervalo del 95 % de [−0.022, +0.002].
 
 La conclusión es que, con esta configuración, XGBoost es **probablemente peor que LightGBM**, aunque por poco: el intervalo todavía roza el cero.
+
+**Kaggle lo confirma.** XGBoost v1 obtuvo **0.41258** en el Private, 0.014 debajo de LightGBM v1 (0.42647). La diferencia cae dentro del intervalo que anticipaba el *bootstrap* ([−0.022, +0.002]) y va en la misma dirección que en los 5 folds. La caída de OOF a Kaggle (−0.022) es algo mayor que la de LightGBM v1 (−0.017), pero con un ruido de ±0.018 en el test esa diferencia no alcanza para decir que generalice peor. Queda prácticamente empatado con LightGBM v2 (0.41232), que tiene mejor OOF pero perdió en Kaggle por el umbral entre las clases 1 y 2.
 
 **b) Reparte las clases razonablemente bien.** Los umbrales de XGBoost se parecen a los de LightGBM v1 (el corte entre las clases 1 y 2 queda en 2.12, en el medio del rango de 1.98 a 2.17 de la Figura 7). En test, con esos umbrales, asigna la clase 1 al 22,9 % (en train es el 20,6 %), la 2 al 24,6 % (26,9 %), la 3 al 25,7 % (21,7 %) y la 4 al 26,8 % (28,0 %). No muestra el desbalance que tuvo LightGBM v2 en la clase 1, aunque sobrerrepresenta la clase 3 en unos 4 puntos. Con umbrales por distribución el QWK OOF queda casi igual (0.4325 contra 0.4343), así que, como en los demás modelos, ese criterio no mejora el OOF y solo se puede evaluar en Kaggle.
 
@@ -341,7 +343,7 @@ Hay que tener cuidado con esta comparación: **XGBoost mide la importancia como 
 
 ## 8.5 Hallazgos y conclusiones sobre XGBoost
 
-1. **Con los hiperparámetros de la plantilla, XGBoost es el modelo final más bajo** (QWK OOF 0.4343, RMSE 1.0482), y la diferencia con LightGBM es consistente: peor en los 5 folds y en las dos métricas.
+1. **Con los hiperparámetros de la plantilla, XGBoost es el modelo final más bajo** (QWK OOF 0.4343, RMSE 1.0482), y la diferencia con LightGBM es consistente: peor en los 5 folds y en las dos métricas. En Kaggle también queda debajo de LightGBM v1 (0.41258 contra 0.42647).
 2. **La causa probable es la configuración, no el algoritmo.** No se verificó con corridas, pero hay dos hipótesis razonables:
    - Con `max_depth=7` y la regularización por defecto (`min_child_weight=1`, sin `gamma`), XGBoost puede armar hasta 128 hojas por árbol con muy pocos casos en cada una. LightGBM v1 tiene como máximo 70 hojas, y la v2, con 31 hojas y más regularización, fue la que mejor anduvo en OOF.
    - XGBoost usa solo 2 de las 283 features con gain nulo: prácticamente todas entran en algún árbol, incluidas las que la selección de LightGBM v2 descartó por aportar poco.
@@ -455,7 +457,7 @@ Una explicación posible de por qué ordena bien las clases aunque su RMSE sea a
 2. **El paso de predicción continua a clase es la parte más frágil.** Las diferencias de QWK entre versiones se explican más por los umbrales, sobre todo el corte entre las clases 1 y 2, que por las predicciones continuas, que en LightGBM tienen una correlación de 0.99 entre versiones.
 3. **La red neuronal v2 entrena mejor, pero no predice mejor.** Corrige el sobreajuste y mejora levemente el RMSE, con un QWK empatado.
 4. **El techo lo marcan las features.** LightGBM, CatBoost y la red quedan entre 0.439 y 0.449 de QWK OOF (y XGBoost en 0.434), unos 0.01–0.02 arriba de los baselines. Más ganancia probablemente requiera features nuevas o combinar los modelos, no ajustar más cada algoritmo.
-5. **XGBoost, con la configuración de la plantilla, es el modelo final más bajo.** Pierde contra LightGBM v1 en los 5 folds, en QWK y en RMSE. La causa probable son árboles más profundos y poco regularizados; una v2 más regularizada debería acercarlo a LightGBM.
+5. **XGBoost, con la configuración de la plantilla, es el modelo final más bajo.** Pierde contra LightGBM v1 en los 5 folds, en QWK y en RMSE, y también en Kaggle (0.41258 contra 0.42647). La causa probable son árboles más profundos y poco regularizados; una v2 más regularizada debería acercarlo a LightGBM.
 6. **El baseline lineal ya captura buena parte de la señal.** La regresión logística, sin ajustar, llega a 0.4248 de QWK OOF (el mejor baseline, empatado en la práctica con el Random Forest) y 0.39848 en Kaggle. Todos los modelos finales la superan en QWK y en RMSE en los 5 folds, pero la distancia es de 0.01–0.02 de QWK: la mayor parte de la señal ya está en las features.
 
 **Implicancias para el ensamble.** El notebook de ensamble combina las **predicciones continuas** de los modelos y **vuelve a ajustar los umbrales** sobre la combinación. Por eso los problemas de umbrales de cada versión no se trasladan al ensamble, y lo más pertinente para elegir es el RMSE OOF. Como las dos versiones de cada modelo guardan sus archivos con el mismo nombre (`oof_<modelo>.csv`, `test_<modelo>.csv`), hay que agregar como input **una sola versión por modelo**:
