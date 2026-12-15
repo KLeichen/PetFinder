@@ -6,6 +6,8 @@ Instrucciones para Claude Code al trabajar en este repositorio.
 
 Solución para la competencia de Kaggle PetFinder.my Adoption Prediction (ver [README.md](README.md) para el detalle de datos y objetivo). Es un proyecto de ciencia de datos basado en notebooks, no una aplicación con código de producción.
 
+**Oral:** la división de qué explica cada integrante (Santi, Kevin, Pia, Cande) está en [reports/oral/division_oral.md](reports/oral/division_oral.md). Si el usuario prepara su parte del oral, partir de su bloque en ese documento. Las slides específicas de cada uno se asignan ahí cuando esté el ensamble final.
+
 ## Convenciones de notebooks
 
 - Los notebooks se numeran con prefijo `NN_` en orden de ejecución (`00_preprocesamiento.ipynb` es el primero: carga datos crudos, limpia, genera features y guarda las salidas para los notebooks siguientes).

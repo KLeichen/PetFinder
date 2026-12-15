@@ -5,6 +5,7 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 - **Target:** `AdoptionSpeed` (0 = mismo día · 1 = 1–7 días · 2 = 8–30 días · 3 = 31–90 días · 4 = no adoptado a los 100 días)
 - **Métrica:** Quadratic Weighted Kappa (QWK)
 - **Equipo:** 4 personas, un modelo cada una, y al final un ensamble.
+- **Informe:** [reports/informe_modelos/informe.md](reports/informe_modelos/informe.md) · **Oral:** qué presenta cada integrante en [reports/oral/division_oral.md](reports/oral/division_oral.md)
 
 ---
 
