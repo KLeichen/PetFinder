@@ -48,10 +48,10 @@ Los números son los de la tabla de resultados del README y del [informe de mode
 
 ### 2. Kevin: los datos que usa todo el equipo (3')
 
-- **Preprocesamiento:** el `00` arma las features base: tabulares, agregados por rescatista y por raza, texto, sentiment y metadata de Google Vision. El `01` suma calidad de imagen, embeddings de la foto (EfficientNet-B0) y de la descripción (transformer multilingüe), publicaciones casi duplicadas y features relativas. En total, **283 features** (171 + 112), que usan todos los modelos.
+- **Preprocesamiento:** son dos notebooks encadenados, y los modelos leen solo la salida del `01`, que **parte de la salida del `00`**. El `00` arma las features base y los folds agrupados por rescatista: tabulares, agregados por rescatista y por raza, texto, sentiment y metadata de Google Vision. El `01` suma calidad de imagen, embeddings de la foto (EfficientNet-B0) y de la descripción (transformer multilingüe), publicaciones casi duplicadas y features relativas. En total, **283 features** (171 del `00` + 112 del `01`), que usan todos los modelos, y la misma columna `fold` del `00`, que el `01` conserva sin cambios.
 - **Su baseline:** Random Forest, QWK OOF **0.4208** y LB **0.39375**. La ablación muestra que las features del `01` suman **+0.014 de QWK**.
 - **Material:** README (detalle del Random Forest) e informe, secciones 2 y 10.
-- **A confirmar:** la primera versión del `00` la armó Cande y Kevin la editó. Está en este bloque para contar el preprocesamiento de una sola vez. Si se decide que Cande presente el `00` (1 minuto), Kevin sigue con el `01` y se le saca medio minuto a la red neuronal.
+- **Nota:** la primera versión del `00` la armó Cande y Kevin la editó. Se presenta en este bloque para contar el preprocesamiento de una sola vez (decidido el 15/12).
 
 ### 3. Pia: los boostings (5')
 
@@ -88,5 +88,4 @@ Los números son los de la tabla de resultados del README y del [informe de mode
 - [ ] Kevin termina el ensamble final (issue #3) y se actualizan los números de su bloque.
 - [ ] Pia pasa el XGBoost ajustado al notebook oficial (issue #1) y se actualizan los números de su bloque.
 - [ ] Se arma la presentación y se asignan **slides específicas** a cada integrante en este documento.
-- [ ] Confirmar quién presenta el `00` (ver el bloque de Kevin).
 - [ ] Confirmar la duración del oral y ajustar los tiempos.
