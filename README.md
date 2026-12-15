@@ -33,7 +33,7 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 | `03_catboost.ipynb` (copia de `xx_modelo_PLANTILLA`) | Candelaria | Modelo 2: CatBoost | `oof_catboost.csv`, `test_catboost.csv` |
 | `03_xgb.ipynb` (copia de `xx_modelo_PLANTILLA`) | Pia | Modelo 3: XGBoost | `oof_xgb.csv`, `test_xgb.csv` |
 | `03_nn.ipynb` (copia de `xx_modelo_PLANTILLA`) | Candelaria | Modelo 4: Red neuronal | `oof_nn.csv`, `test_nn.csv` |
-| `04_ensamble.ipynb` (copia de `xx_ensamble`) | Cualquiera, al final | Combina los 4 modelos | `submission.csv` |
+| `04_ensamble.ipynb` (copia de `xx_ensamble`) | Kevin | Combina los modelos finales (v1 y v2) | `submission.csv` (+ `submission_opt/dist/mix.csv` de referencia) |
 
 ### Plantillas (`xx_`): no se tocan
 
@@ -147,6 +147,7 @@ Los baselines se guardan como `oof_rf.csv` / `oof_logreg.csv`. El ensamble los m
 | 2026-12-09 | Pia | Final | XGBoost | v1 | Regresión, hiperparámetros de la plantilla (depth 7, lr 0.01), sin features propias; RMSE 1.0482 (QWK por fold 0.402–0.460) | 0.4343 | 0.41258 |
 | 2026-12-09 | Candelaria | Final | Red neuronal | v1 | MLP en PyTorch (512-256-64, dropout 0.3), embeddings para categóricas, QuantileTransformer en numéricas, 3 semillas, CPU; RMSE 1.0457 (QWK por fold 0.408–0.476). Sobreajusta rápido: mejor época entre la 1 y la 4 | 0.4438 | 0.40973 |
 | 2026-12-11 | Kevin | Ensamble | LightGBM v1 + CatBoost v1 + XGBoost v1 | v1 | Pesos que minimizan el RMSE OOF (CatBoost 0.521, LightGBM 0.316, XGBoost 0.163), umbrales promediados en 30 bootstraps por rescatista; RMSE OOF 1.0406 (promedio simple 1.0411). Sin la red neuronal (faltaban sus archivos). QWK OOF con pesos y umbrales validados por fold: 0.4487 (0.4501 ajustando sobre todo el OOF). LB de la versión 4 en Kaggle (sin Internet), con umbrales optimizados; `submission_dist.csv` no se pudo enviar porque la competencia solo acepta archivos llamados `submission.csv` | 0.4487 | 0.42654 |
+| 2026-12-15 | Kevin | Ensamble | LightGBM v1 + v2 + CatBoost v1 + XGBoost v1 + Red neuronal v1 + v2 | v2 | Carga por versión (v1 y v2 de un modelo ya no se pisan) y los 6 modelos finales como candidatos. Pesos que minimizan el RMSE OOF: red v1 0.222, red v2 0.209, LightGBM v2 0.159, CatBoost 0.158, LightGBM 0.136, XGBoost 0.116. RMSE OOF 1.0368 (v1 del ensamble: 1.0406). La red y LightGBM v2 entran desde el dataset privado `kevinleichen/petfinder-modelos-reproducidos`: son las salidas de correr sin cambios `03_nn`, `03_nn_v2` y `03_lgbm_v2` del repo con el mismo 01 (sus kernels no estaban compartidos con la cuenta del ensamble). Tres criterios de umbrales, QWK validado por fold → LB: opt 0.4523 → 0.43192 · **dist 0.4518 → 0.43393** · mix 0.4525 → 0.43005. Queda `dist` por defecto (versión 8 en Kaggle) | 0.4518 | **0.43393** |
 
 #### Detalle: Random Forest (`02_rf`, v1)
 
