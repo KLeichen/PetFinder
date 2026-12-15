@@ -1,7 +1,7 @@
 ---
 title: "PetFinder.my Adoption Prediction — Informe de los modelos: LightGBM, CatBoost, red neuronal, XGBoost, baselines de regresión logística y Random Forest, y ensamble"
 author: "Pia (LightGBM y XGBoost), Candelaria (CatBoost y red neuronal), Santi (regresión logística) y Kevin (Random Forest y ensamble) — equipo PetFinder"
-date: "13 de diciembre de 2026"
+date: "15 de diciembre de 2026"
 lang: es
 ---
 
@@ -19,13 +19,14 @@ El objetivo es predecir la velocidad de adopción de mascotas (`AdoptionSpeed`, 
 | XGBoost | 0.4343 | 1.0482 | 0.41258 | Queda debajo de LightGBM en los 5 folds |
 | *Baseline:* regresión logística | 0.4248 | 1.0689 | 0.39848 | Piso de referencia |
 | *Baseline:* Random Forest | 0.4208 | 1.0601 | 0.39375 | Piso de referencia; empata con la regresión logística |
-| **Ensamble** (LightGBM + CatBoost + XGBoost) | 0.4487 (validado por fold) | **1.0406** | **0.42654** | Mejor submission del equipo, empatada con LightGBM |
+| Ensamble v1 (LightGBM + CatBoost + XGBoost) | 0.4487 (validado por fold) | 1.0406 | 0.42654 | Empatado con LightGBM |
+| **Ensamble v2** (6 modelos, con la red y las v2) | **0.4518** (validado por fold) | **1.0368** | **0.43393** | Mejor submission del equipo |
 
 Tres conclusiones atraviesan todos los modelos:
 
 1. **Los modelos finales superan a los baselines, pero entre ellos quedan muy juntos.** LightGBM, CatBoost y la red terminan entre 0.4435 y 0.4468 de QWK OOF, unos 0.02 arriba de los baselines (0.421–0.425). Las diferencias entre ellos son menores que lo que varía el QWK de un mismo modelo entre folds (~0.028) y que el ruido del test de Kaggle (±0.018): por eso CatBoost es el mejor en validación y LightGBM en Kaggle.
 2. **El paso de predicción continua a clase es la parte más frágil.** Los 4 umbrales que convierten la predicción en clases se ajustan sobre el OOF, y el **corte entre las clases 1 y 2** es el que más varía entre modelos (de 2.07 a 2.15). Pequeños corrimientos de ese corte mueven varios puntos porcentuales de mascotas de una clase a otra.
-3. **El techo lo marcan las features, no el algoritmo.** Cuatro algoritmos muy distintos aprenden de las mismas variables (la edad relativa a la raza, el embedding de la foto, los agregados por rescatista y por raza) y llegan a resultados parecidos. La ablación del Random Forest muestra que las features del `01` suman +0.014 de QWK. El ensamble, que combina tres *boostings* muy correlacionados, mejora poco.
+3. **El techo lo marcan las features, no el algoritmo.** Cuatro algoritmos muy distintos aprenden de las mismas variables (la edad relativa a la raza, el embedding de la foto, los agregados por rescatista y por raza) y llegan a resultados parecidos. La ablación del Random Forest muestra que las features del `01` suman +0.014 de QWK. Combinar tres *boostings* muy correlacionados mejora poco. Lo que más movió el score fue sumar al ensamble la red neuronal, que se equivoca distinto: el ensamble v2 llega a **0.43393** en Kaggle, contra 0.42654 de la v1.
 
 # 1. Introducción y objetivo
 
@@ -67,13 +68,14 @@ Todos los modelos parten de la plantilla del equipo (`xx_modelo_PLANTILLA`) y co
 | LightGBM | 0.4435 | 1.0441 | 0.42647 | −0.017 |
 | Red neuronal | 0.4438 | 1.0457 | 0.40973 | −0.034 |
 | CatBoost | 0.4468 | 1.0431 | 0.41816 | −0.029 |
-| **Ensamble** | **0.4501** (validado por fold: 0.4487) | **1.0406** | **0.42654** | −0.024 |
+| Ensamble v1 | 0.4501 (validado por fold: 0.4487) | 1.0406 | 0.42654 | −0.024 |
+| **Ensamble v2** | **0.4548** (validado por fold: 0.4518) | **1.0368** | **0.43393** | −0.021 |
 
-*Datos tomados de los notebooks de cada modelo y de la tabla de resultados del README del equipo. El RMSE OOF de CatBoost y el de la regresión logística se reconstruyeron a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales. Los datos del ensamble son los del notebook `04_ensamble` (sección 11).*
+*Datos tomados de los notebooks de cada modelo y de la tabla de resultados del README del equipo. El RMSE OOF de CatBoost y el de la regresión logística se reconstruyeron a partir del RMSE de cada fold que imprimen los notebooks, ponderado por el tamaño de cada fold: como los folds forman una partición, el cálculo es exacto salvo el redondeo a 4 decimales. Los datos del ensamble son los del notebook `04_ensamble` (sección 11): la v1 combina los tres *boostings* y la v2 suma la red neuronal y las v2 de LightGBM y de la red.*
 
 ![Figura 1](figuras/fig01_qwk_equipo.png)
 
-*Figura 1: QWK OOF de los modelos del equipo. Los cuatro modelos finales quedan entre 0.434 y 0.447, arriba de los dos baselines; el ensamble, incluso validado por fold, queda primero.*
+*Figura 1: QWK OOF de los modelos del equipo. Los cuatro modelos finales quedan entre 0.434 y 0.447, arriba de los dos baselines. Las dos versiones del ensamble, incluso validadas por fold, quedan primeras, y la v2 le saca 0.003 a la v1.*
 
 **Todos los modelos caen al pasar a Kaggle**, entre 0.017 y 0.034. Parte de esa caída es esperable: los umbrales se ajustan sobre el mismo OOF que se evalúa, lo que infla el QWK OOF en ~0.004–0.005 (sección 5.3). El resto está dentro del ruido del test: un *bootstrap* por rescatista estima que, en un test de ~4.000 mascotas, el QWK de un mismo modelo varía con un desvío de **±0.018** solo por qué mascotas tocan. Por eso el orden de los modelos en OOF y en Kaggle no coincide, y **una diferencia de menos de ~0.02 entre dos modelos en Kaggle no alcanza para decir que uno es mejor**.
 
@@ -83,7 +85,7 @@ Todos los modelos parten de la plantilla del equipo (`xx_modelo_PLANTILLA`) y co
 
 *Figura 2: QWK de validación por fold de los cuatro modelos finales. Las diferencias entre folds (de ~0.41 a ~0.49) son mucho más grandes que las diferencias entre modelos dentro de un mismo fold.*
 
-**Los umbrales se parecen entre modelos, salvo el corte 1/2** (Figura 3). El primer corte queda siempre por debajo de 0.5, así que ningún modelo predice la clase 0. Los cortes entre las clases 2 y 3 y entre 3 y 4 son estables (2.44–2.53 y 2.86–2.94 en los modelos finales). El corte entre las clases 1 y 2 es el que más se mueve: 2.07 en LightGBM, 2.11–2.12 en la red y XGBoost, y 2.15 en CatBoost y el ensamble; con los baselines, el rango se abre de 2.01 a 2.21.
+**Los umbrales se parecen entre modelos, salvo el corte 1/2** (Figura 3). El primer corte queda siempre por debajo de 0.5, así que ningún modelo predice la clase 0. Los cortes entre las clases 2 y 3 y entre 3 y 4 son estables (2.44–2.53 y 2.86–2.94 en los modelos finales). El corte entre las clases 1 y 2 es el que más se mueve: 2.07 en LightGBM, 2.11–2.12 en la red y XGBoost, y 2.15 en CatBoost y el ensamble v1; con los baselines, el rango se abre de 2.01 a 2.21.
 
 ![Figura 3](figuras/fig03_umbrales.png)
 
@@ -194,7 +196,7 @@ CatBoost es un *gradient boosting* como LightGBM, pero codifica las variables ca
 
 *Figura 6: importancia media de las 25 variables principales de CatBoost (gráfico original del notebook `03_catboost`). En naranja, las features del `01`.*
 
-**d) Como es el que más peso recibe en el ensamble, su RMSE es lo que más importa.** El ensamble elige los pesos minimizando el RMSE, y CatBoost, con el mejor RMSE y la menor correlación con los otros modelos, se lleva el 52 % (sección 11).
+**d) Como es el que más peso recibe en el ensamble, su RMSE es lo que más importa.** El ensamble elige los pesos minimizando el RMSE, y En el ensamble v1, CatBoost, con el mejor RMSE y la menor correlación con los otros dos *boostings*, se llevó el 52 %. En el v2, al entrar la red, que es menos parecida, su peso baja al 16 % (sección 11).
 
 # 7. Red neuronal (MLP)
 
@@ -255,7 +257,7 @@ Es la única familia de modelos del equipo que no es de árboles. En datos tabul
 
 *Figura 8: matriz de confusión OOF de la red neuronal, en porcentaje de cada clase real.*
 
-**e) Quedó afuera del ensamble.** Sus archivos de salida (`oof_nn.csv`, `test_nn.csv`) no estaban disponibles como input cuando se armó el ensamble (sección 11). Como es el único modelo sin árboles, es el que más diversidad podría aportar.
+**e) Es el modelo que más pesa en el ensamble final.** No entró al ensamble v1 porque sus archivos de salida no estaban disponibles como input. En el v2, la red v1 y la v2 se llevan juntas el 43 % del peso: su correlación con los *boostings* es de 0.89 a 0.93, contra 0.94 a 0.98 entre *boostings*. Sumarla bajó el RMSE del ensamble de 1.0406 a 1.0368 y subió el score de Kaggle de 0.42654 a 0.43393 (sección 11). Cae mucho en Kaggle cuando se la envía sola, pero aporta lo que los árboles no tienen.
 
 # 8. XGBoost
 
@@ -360,7 +362,7 @@ Hay que tener cuidado con esta comparación: **XGBoost mide la importancia como 
    - Con `max_depth=7` y la regularización por defecto (`min_child_weight=1`, sin `gamma`), XGBoost puede armar hasta 128 hojas por árbol con muy pocos casos en cada una. LightGBM tiene como máximo 70 hojas, y CatBoost, con árboles simétricos de 64 hojas y penalización L2, es el mejor en OOF.
    - XGBoost usa solo 2 de las 283 features con gain nulo: prácticamente todas entran en algún árbol, incluidas muchas que aportan muy poco.
 3. **Aprende lo mismo que los otros boostings.** La edad relativa a la raza, el embedding de la foto y los agregados por raza y por rescatista vuelven a ser lo más importante, lo que refuerza la conclusión de que el techo lo marcan las features.
-4. **Su aporte al ensamble es chico.** Está muy correlacionado con LightGBM (0.966) y, en una mezcla simple, conviene darle poco peso. En el ensamble terminó recibiendo un 16 % del peso (sección 11).
+4. **Su aporte al ensamble es chico.** Está muy correlacionado con LightGBM (0.966) y, en una mezcla simple, conviene darle poco peso. En el ensamble terminó recibiendo un 16 % del peso en la v1 y un 12 % en la v2 (sección 11).
 
 **Mejoras posibles para XGBoost**, cambiando de a un grupo de parámetros por vez para poder atribuir el efecto:
 
@@ -542,70 +544,96 @@ La importancia por impureza favorece a las variables continuas con muchos valore
 
 El ensamble (`04_ensamble`, copia de la plantilla `xx_ensamble`) es la submission final del equipo. Toma las **predicciones continuas** de cada modelo final (`oof_<modelo>.csv` y `test_<modelo>.csv`), las combina con un promedio ponderado y **vuelve a ajustar los umbrales** sobre la combinación. Por eso los problemas de umbrales de cada modelo no pasan al ensamble: lo que importa de cada uno es su predicción continua, es decir, su RMSE.
 
-Respecto del promedio simple de la plantilla, el ensamble agrega cuatro cosas:
+Hubo dos versiones. La **v1** (11 de diciembre) agregó cuatro cosas al promedio simple de la plantilla:
 
 1. **Pesos optimizados:** pesos no negativos que suman 1 y minimizan el RMSE OOF de la combinación (optimizador SLSQP). Como los *boostings* están muy correlacionados, darles a todos el mismo peso no es lo mejor.
-2. **Umbrales más estables:** en vez de una sola corrida de Nelder-Mead, se ajustan los umbrales en **30 *bootstraps*** del OOF, remuestreando rescatistas completos, y se promedian. Es la mejora que este informe proponía para el corte entre las clases 1 y 2, el más inestable.
-3. **QWK validado por fold:** además del QWK OOF de siempre, en cada fold se ajustan pesos y umbrales con los otros 4 y se evalúa en ese. Es una estimación más honesta, porque no evalúa sobre los mismos datos con los que ajusta.
-4. **Dos submissions:** `submission.csv`, con los umbrales optimizados, y `submission_dist.csv`, con umbrales que dejan en test la misma proporción de clases que en train.
+2. **Umbrales más estables:** en vez de una sola corrida de Nelder-Mead, se ajustan los umbrales en **30 *bootstraps*** del OOF, remuestreando rescatistas completos, y se promedian.
+3. **QWK validado por fold:** en cada fold se ajustan pesos y umbrales con los otros 4 y se evalúa en ese. Es una estimación más honesta que el QWK OOF, porque no evalúa sobre los mismos datos con los que ajusta, y es lo más parecido a lo que pasa con test.
+4. **Umbrales por distribución:** una segunda submission con umbrales que dejan en test la misma proporción de clases que en train. No se pudo evaluar, porque la competencia solo acepta archivos llamados `submission.csv`.
+
+La **v2** (15 de diciembre) cambió tres cosas:
+
+1. **Carga por versión.** Las dos versiones de un modelo guardan los archivos con el mismo nombre (`oof_lgbm.csv`, por ejemplo), y en la v1 la segunda pisaba a la primera. Ahora cada par de archivos se identifica por la carpeta del input, así que las v1 y v2 entran juntas como candidatas distintas.
+2. **Todos los modelos finales son candidatos.** Los pesos óptimos deciden cuánto aporta cada uno; un modelo que no suma queda con peso 0.
+3. **Tres criterios de umbrales, comparados con la misma validación por fold:** `opt` (optimizados en el OOF, promedio de *bootstraps*), `dist` (por distribución) y `mix` (promedio de los dos). El criterio elegido se guarda como `submission.csv`, y se envió una versión del notebook por criterio para medir los tres en Kaggle.
 
 ## 11.2 Qué modelos entran
 
-Entra un modelo por algoritmo: **LightGBM, CatBoost y XGBoost**. La red neuronal **no entró**: sus archivos `oof_nn.csv` y `test_nn.csv` no estaban en el input cuando se armó el ensamble. Los baselines tampoco entran: el notebook solo los muestra como referencia.
+- **v1:** LightGBM, CatBoost y XGBoost. La red neuronal no entró porque sus archivos no estaban en el input del ensamble.
+- **v2:** los seis modelos finales disponibles: LightGBM v1 y v2, CatBoost, XGBoost y la red neuronal v1 y v2. Las v2 de LightGBM y de la red no se documentan aparte en este informe. LightGBM v2 promedia 5 semillas, regulariza más y elige las features dentro de cada fold. La red v2 es más chica y más regularizada. Las dos tienen mejor RMSE OOF que su v1 (1.0415 y 1.0442).
+
+Los kernels de la red y de LightGBM v2 no estaban compartidos con la cuenta que corre el ensamble. Por eso sus archivos entran desde un dataset privado (`kevinleichen/petfinder-modelos-reproducidos`) con las salidas de correr **sin cambios** `03_nn`, `03_nn_v2` y `03_lgbm_v2` del repositorio, con el mismo output del `01` y los mismos folds. La reproducción coincide con las corridas originales en Kaggle:
+
+- LightGBM v2: idéntica (QWK OOF 0.4490, RMSE 1.0415).
+- Red v1: RMSE 1.0458 contra 1.0457.
+- Red v2: RMSE 1.0440 contra 1.0442.
+
+Los baselines no entran en ninguna versión: el notebook solo los muestra como referencia.
 
 ## 11.3 Resultados
 
 **Tabla 15: el ensamble frente a los modelos que combina.**
 
-| | RMSE OOF | QWK OOF | Peso | QWK Kaggle (Private) |
-|---|---|---|---|---|
-| CatBoost | 1.0431 | 0.4468 | 0.521 | 0.41816 |
-| LightGBM | 1.0441 | 0.4435 | 0.316 | 0.42647 |
-| XGBoost | 1.0482 | 0.4343 | 0.163 | 0.41258 |
-| Promedio simple (sin pesos) | 1.0411 | — | 1/3 cada uno | — |
-| **Ensamble** | **1.0406** | **0.4501** (validado por fold: 0.4487) | — | **0.42654** |
+| | RMSE OOF | QWK OOF | Peso v1 | Peso v2 | QWK Kaggle (Private) |
+|---|---|---|---|---|---|
+| CatBoost | 1.0431 | 0.4468 | 0.521 | 0.158 | 0.41816 |
+| LightGBM v1 | 1.0441 | 0.4435 | 0.316 | 0.136 | 0.42647 |
+| XGBoost | 1.0482 | 0.4343 | 0.163 | 0.116 | 0.41258 |
+| LightGBM v2 | 1.0415 | 0.4490 | — | 0.159 | 0.41232 |
+| Red neuronal v1 | 1.0458 | 0.4438 | — | 0.222 | 0.40973 |
+| Red neuronal v2 | 1.0440 | 0.4414 | — | 0.209 | no se envió |
+| **Ensamble v1** | 1.0406 | 0.4501 (validado por fold: 0.4487) | | | 0.42654 |
+| **Ensamble v2** | **1.0368** | **0.4548** (validado por fold: **0.4518**) | | | **0.43393** |
 
-*En todos los casos, el QWK OOF ajusta los umbrales sobre el mismo OOF que evalúa, así que los valores son comparables entre sí y algo optimistas. El QWK validado por fold solo se calculó para el ensamble.*
+*En todos los casos, el QWK OOF ajusta los umbrales sobre el mismo OOF que evalúa, así que los valores son comparables entre sí y algo optimistas. El RMSE de la red es el de las salidas reproducidas que usa el ensamble. El promedio simple de los seis modelos tiene un RMSE de 1.0370.*
 
 ![Figura 16](figuras/fig16_ensamble.png)
 
-*Figura 16: a la izquierda, el peso de cada modelo en el ensamble. A la derecha, QWK OOF (punto lleno) y en Kaggle (punto vacío) de cada modelo y del ensamble. En OOF el ensamble es el mejor; en Kaggle empata con LightGBM.*
+*Figura 16: a la izquierda, el peso de cada modelo en el ensamble v2. A la derecha, QWK OOF (punto lleno) y en Kaggle (punto vacío) de cada modelo y de las dos versiones del ensamble. El ensamble v2 es el mejor en las dos métricas.*
 
-**a) Mejora poco, pero de forma coherente.** El ensamble tiene el mejor RMSE OOF (1.0406, contra 1.0431 de CatBoost, el mejor modelo solo) y el mejor QWK OOF (0.4501, +0.003 sobre CatBoost). Incluso el QWK validado por fold (0.4487), que es más exigente, supera el QWK OOF de todos los modelos individuales, que son optimistas en ~0.004–0.005 (sección 13). La diferencia entre los dos QWK del ensamble es de solo 0.0014: ajustar pesos y umbrales sobre el OOF casi no lo infla.
+**a) Sumar la red es lo que más movió el score.** El RMSE OOF baja de 1.0406 a **1.0368** y el QWK validado por fold sube de 0.4487 a **0.4518**. Las dos mejoras son más grandes que las que logró la v1 sobre el mejor modelo solo (0.0025 de RMSE). En Kaggle, el ensamble v2 saca **0.43393**, +0.0074 sobre la v1 y sobre LightGBM. Es la primera vez que una submission del equipo le saca una diferencia clara al mejor modelo individual, aunque sigue estando dentro del ruido del test (±0.018). Lo que hace más creíble la mejora es que va en la misma dirección en las tres medidas: RMSE, QWK validado por fold y Kaggle.
 
-**b) En Kaggle queda empatado con LightGBM.** Con **0.42654**, es el mejor score del equipo, pero apenas +0.0001 sobre LightGBM (0.42647). Supera a CatBoost por 0.008 y a XGBoost por 0.014. Con un ruido de ±0.018 en el test, ninguna de esas diferencias es concluyente: lo que se puede decir es que combinar no empeoró y que en validación mejora.
+**b) Los pesos premian la diversidad, no al mejor modelo.** La red v1 y la red v2 se llevan juntas el **43 %** del peso, aunque ninguna de las dos tiene el mejor RMSE. La razón es que se parecen poco a los *boostings*:
 
-**c) Los pesos siguen al RMSE y a la diversidad.** CatBoost se lleva más de la mitad del peso: tiene el mejor RMSE y es el menos correlacionado con los otros dos. Las correlaciones OOF son:
+- Correlación de la red con los *boostings*: de 0.890 a 0.927.
+- Correlación entre *boostings*: de 0.942 a 0.981.
+- Entre las dos versiones de un mismo modelo: 0.981 en las dos redes y en los dos LightGBM.
 
-- CatBoost–XGBoost: 0.942.
-- CatBoost–LightGBM: 0.959.
-- XGBoost–LightGBM: 0.966.
+Aun así, el promedio simple de los seis modelos (RMSE 1.0370) queda a solo 0.0002 del óptimo: lo que mejora el ensamble es **qué modelos entran**, no los pesos exactos.
 
-XGBoost, el peor de los tres, igual recibe un 16 %, porque se parece menos a CatBoost que LightGBM. Es coherente con lo que anticipaba la sección 8: aporta poco, pero algo.
+**c) Los tres criterios de umbrales empatan en validación, y en Kaggle gana `dist`.**
 
-De todos modos, los pesos importan poco: el promedio simple tiene un RMSE de 1.0411, a solo 0.0005 del óptimo. Con tres *boostings* tan parecidos, casi cualquier combinación da lo mismo.
+**Tabla 16: criterios de umbrales del ensamble v2.**
 
-**d) Los umbrales siguen siendo lo más inestable.** Con los *bootstraps*, los umbrales quedan en 0.37 · 2.15 · 2.52 · 2.87. El corte entre las clases 1 y 2 tiene un desvío de 0.033 entre réplicas, y una sola corrida de Nelder-Mead lo dejaba en 2.08, 0.07 más abajo. Ese corte vuelve a definir cuántas mascotas van a la clase 1:
+| Criterio | Umbrales en test | QWK validado por fold | QWK Kaggle (Private) | Test en la clase 1 |
+|---|---|---|---|---|
+| `opt` | 0.40 · 2.10 · 2.51 · 2.87 | 0.4523 | 0.43192 | 22,1 % |
+| **`dist`** | 1.62 · 2.12 · 2.53 · 2.91 | 0.4518 | **0.43393** | 20,6 % |
+| `mix` | 1.01 · 2.11 · 2.52 · 2.89 | 0.4525 | 0.43005 | 22,9 % |
 
-- `submission.csv` manda a la clase 1 el **25,9 %** de test, contra el 20,6 % de train. Es el mismo sesgo que tiene el Random Forest (28 % en el OOF, sección 10), aunque menos marcado.
-- `submission_dist.csv` corrige eso por construcción y coincide con `submission.csv` en el 92,8 % de las mascotas. No se pudo evaluar, porque la competencia solo acepta archivos llamados `submission.csv`.
+*En train, la clase 1 es el 20,6 %. Los umbrales `opt` son el promedio de 30 bootstraps; `dist` sale de los cuantiles de la predicción de test.*
 
-**e) La diversidad es limitada.** Los tres modelos son *boostings* de árboles, entrenados con las mismas features, y se equivocan en casos parecidos (correlaciones de 0.94 a 0.97). La red neuronal, el único modelo del equipo que no usa árboles, es la que más diversidad podría sumar, y es la que falta.
+En validación por fold los tres criterios quedan a menos de 0.001, y en Kaggle a menos de 0.004. Ninguna de esas diferencias es concluyente. Igual se dejó **`dist` por defecto**, por dos razones además del LB:
+
+- **No depende del corte entre las clases 1 y 2 optimizado en el OOF.** Con seis modelos, ese corte se volvió muy inestable: su desvío entre *bootstraps* es de **0.105**, contra 0.033 en la v1.
+- **Reparte test en las mismas proporciones que train.** Así corrige por construcción el exceso de predicciones en la clase 1, que en la v1 era del 25,9 % de test.
+
+Tiene un costo: asigna el 2,7 % de test a la clase 0 (los otros dos criterios no asignan ninguna), y casi todas esas asignaciones son errores, porque ningún modelo distingue bien esa clase. Aplicado al OOF, solo el 9 % de las mascotas que el criterio manda a la clase 0 son realmente de esa clase, y la mitad son de la clase 1. Para el QWK ese costo es bajo, porque confundir 0 con 1 penaliza poco.
 
 ## 11.4 Conclusiones sobre el ensamble
 
-1. **Es la mejor submission del equipo, por muy poco.** 0.42654 en Kaggle, empatado con LightGBM. En validación mejora a todos los modelos individuales, incluso con la estimación más honesta (0.4487 validado por fold).
-2. **Combinar *boostings* parecidos suma poco.** Con correlaciones de 0.94–0.97, la mejora en RMSE es de 0.0025 sobre el mejor modelo, y los pesos casi no cambian el resultado.
-3. **Los umbrales por *bootstrap* hacen más confiable el resultado, pero no resuelven el corte 1/2.** El ensamble sigue asignando de más a la clase 1.
-4. **El paso siguiente con más potencial es sumar la red neuronal.** Para eso, Candelaria tiene que guardarla en Kaggle con *Save & Run All*, para que se generen `oof_nn.csv` y `test_nn.csv`, y hay que agregarla como input del ensamble.
+1. **El ensamble v2 es la mejor submission del equipo: 0.43393 en Kaggle.** Supera a la v1 (0.42654) y a todos los modelos individuales, y también es el mejor en RMSE OOF (1.0368) y en QWK validado por fold (0.4518).
+2. **La mejora viene de la diversidad.** Combinar *boostings* parecidos sumaba poco; sumar la red, que es el único modelo sin árboles, es lo que más aportó, y por eso se lleva el 43 % del peso.
+3. **Las v2 sirven aunque no hayan mejorado solas en Kaggle.** LightGBM v2 cayó en Kaggle (0.41232) y la red v2 no se envió, pero las dos tienen mejor RMSE que su v1 y suman dentro del ensamble.
+4. **Los umbrales siguen siendo el punto frágil.** El corte entre las clases 1 y 2 optimizado en el OOF se volvió más inestable. Los umbrales por distribución lo evitan y dieron el mejor LB, aunque la diferencia entre criterios está dentro del ruido.
 
 # 12. Comparación entre modelos
 
 - **Los modelos finales quedan muy juntos.** LightGBM, CatBoost y la red están entre 0.4435 y 0.4468 de QWK OOF, y XGBoost apenas abajo (0.4343). Las diferencias entre ellos son más chicas que lo que varía un mismo modelo entre folds (~0.028), y el orden cambia según la métrica: CatBoost es el mejor en OOF y LightGBM en Kaggle.
 - **El RMSE es la medida más estable para comparar.** El QWK suma el efecto del modelo y el de los umbrales; el RMSE mide solo la predicción continua. Por eso el ensamble elige los pesos con el RMSE, y por eso la regresión logística puede ganarle en QWK al Random Forest teniendo peor RMSE (sección 9).
-- **Los umbrales son el punto débil de todos.** El corte entre las clases 1 y 2 va de 2.07 a 2.15 en los modelos finales y de 2.01 a 2.21 si se suman los baselines (Figura 3). Los modelos con ese corte más alto mandan de más a la clase 1: el Random Forest (2.21) asigna el 28 % del OOF a esa clase y el ensamble (2.15), el 25,9 % de test, contra el 20,6 % de train.
+- **Los umbrales son el punto débil de todos.** El corte entre las clases 1 y 2 va de 2.07 a 2.15 en los modelos finales y de 2.01 a 2.21 si se suman los baselines (Figura 3). Los modelos con ese corte más alto mandan de más a la clase 1: el Random Forest (2.21) asigna el 28 % del OOF a esa clase y el ensamble v1 (2.15), el 25,9 % de test, contra el 20,6 % de train. En el ensamble v2 ese corte se volvió todavía más inestable, y por eso la submission final usa umbrales por distribución (sección 11).
 - **Las mismas variables dominan en todos los modelos de árboles.** En LightGBM, CatBoost, XGBoost y el Random Forest, las más importantes son `age_pct_in_breed`, `img_emb_4` y agregados por rescatista y por raza. Las features del `01` ocupan cerca de la mitad de los primeros puestos.
-- **Los boostings predicen casi lo mismo.** La correlación entre las predicciones OOF es de 0.942 entre CatBoost y XGBoost, 0.959 entre CatBoost y LightGBM, y 0.966 entre XGBoost y LightGBM (sección 11). Lo más diverso sería la red neuronal, la única sin árboles, pero no se pudo calcular su correlación porque sus archivos de salida no se guardaron, y por eso tampoco entró al ensamble.
+- **Los boostings predicen casi lo mismo.** La correlación entre las predicciones OOF es de 0.942 entre CatBoost y XGBoost, 0.959 entre CatBoost y LightGBM, y 0.966 entre XGBoost y LightGBM (sección 11). La red neuronal, la única sin árboles, es la más distinta: su correlación con los *boostings* va de 0.89 a 0.93. Por eso es la que más peso recibe en el ensamble v2.
 - **Las features pesan más que el algoritmo, pero el *boosting* suma.** La ablación del Random Forest muestra que las features del `01` agregan +0.014 de QWK OOF. Con las mismas features, los dos baselines empatan entre sí, y los *boostings* les sacan 0.01–0.03.
 - **Ningún modelo predice la clase 0.** Con los umbrales optimizados, el primer corte queda entre 0.33 y 0.48 en todos los modelos, por debajo de casi todas las predicciones. Para el QWK el costo es bajo, porque confundir 0 con 1 penaliza poco, pero ningún modelo sirve para identificar las adopciones del mismo día.
 
@@ -617,7 +645,8 @@ De todos modos, los pesos importan poco: el promedio simple tiene un RMSE de 1.0
 - **Pocas observaciones para comparar.** Con 5 folds, cualquier prueba de diferencias por fold tiene muy poca potencia.
 - **Análisis desparejos entre modelos.** Para LightGBM y XGBoost se analizaron las predicciones OOF y de test (correlaciones, *bootstrap*, umbrales alternativos, mezclas). Para CatBoost, la red y la regresión logística solo se usa lo que imprimen los notebooks, porque sus archivos de salida no se analizaron.
 - **Optimismo de la validación.** Los umbrales y el *early stopping* se ajustan sobre los mismos folds que se evalúan. Esto infla el QWK OOF (~0.004–0.005 según la estimación de LightGBM) de forma parecida en todos los modelos, así que la comparación sigue siendo válida, pero el valor absoluto es optimista.
-- **Ensamble incompleto.** El ensamble combina solo los tres *boostings*; la red, que es el modelo más distinto, quedó afuera.
+- **Salidas reproducidas en el ensamble v2.** La red (v1 y v2) y LightGBM v2 entran al ensamble desde salidas reproducidas localmente con el mismo código, porque sus kernels no estaban compartidos con la cuenta del ensamble. La reproducción coincide con las corridas originales (RMSE a 0.0002 o menos), pero no es el mismo archivo.
+- **Elección de umbrales mirando el LB.** Los tres criterios de umbrales del ensamble v2 empatan en validación. Que `dist` haya quedado por defecto se apoya en parte en su LB, que tiene ruido; la mejora del ensamble v2 sobre la v1 no depende de esa elección, porque los tres criterios superan a la v1 en Kaggle.
 - **Fuga de información.** Ninguna feature usa el target fuera de los folds: el target encoding del Random Forest y el preprocesamiento de la red se ajustan dentro de cada fold, y los folds agrupan por rescatista. No se detectaron fugas.
 
 # 14. Conclusiones y trabajo futuro
@@ -631,21 +660,25 @@ De todos modos, los pesos importan poco: el promedio simple tiene un RMSE de 1.0
 5. **XGBoost, con la configuración de la plantilla, es el modelo final más bajo.** Pierde contra LightGBM en los 5 folds, en QWK y en RMSE, y también en Kaggle (0.41258 contra 0.42647). La causa probable son árboles más profundos y poco regularizados.
 6. **La red neuronal empata con los boostings en validación, aunque sobreajusta.** Llega a 0.4438 de QWK OOF con una red que entrena solo 1 a 4 épocas, pero es la que más cae en Kaggle (0.40973).
 7. **Los dos baselines empatan entre sí.** La regresión logística gana en QWK y el Random Forest en RMSE, siempre dentro del ruido: la mayor parte de la señal ya está en las features.
-8. **El ensamble es la mejor submission, por muy poco.** Combina LightGBM, CatBoost y XGBoost: mejora el RMSE y el QWK OOF de todos (0.4487 validado por fold) y saca 0.42654 en Kaggle, empatado con LightGBM. Con tres *boostings* tan correlacionados, combinar suma poco.
+8. **El ensamble v2 es la mejor submission del equipo: 0.43393 en Kaggle.** La v1 combinaba solo los tres *boostings* y empataba con LightGBM (0.42654). La v2 suma la red neuronal y las v2 de LightGBM y de la red, y mejora en todas las medidas: RMSE OOF 1.0368, QWK validado por fold 0.4518. La mejora viene de la diversidad: la red, el único modelo sin árboles, se lleva el 43 % del peso.
 
 **Modelos usados en el ensamble final**
 
-| Modelo | Notebook | Peso en el ensamble |
+| Modelo | Notebook | Peso en el ensamble v2 |
 |---|---|---|
-| CatBoost | `03_catboost` | 0.521 |
-| LightGBM | `03_lgbm` | 0.316 |
-| XGBoost | `03_xgb` | 0.163 |
-| Red neuronal | `03_nn` | — (sus archivos de salida no estaban guardados) |
+| Red neuronal v1 | `03_nn` | 0.222 |
+| Red neuronal v2 | `03_nn_v2` | 0.209 |
+| LightGBM v2 | `03_lgbm_v2` | 0.159 |
+| CatBoost | `03_catboost` | 0.158 |
+| LightGBM v1 | `03_lgbm` | 0.136 |
+| XGBoost | `03_xgb` | 0.116 |
+
+Umbrales por distribución; submission en la versión 8 del kernel `kevinleichen/04-ensamble`.
 
 **Próximos pasos sugeridos**
 
-1. Sumar la red neuronal al ensamble: guardarla en Kaggle con *Save & Run All* para que genere `oof_nn.csv` y `test_nn.csv`, y agregarla como input de `04_ensamble`. Es el único modelo sin árboles, así que es el que más diversidad puede aportar.
-2. Regularizar la red (red más chica, más *dropout* y *weight decay*, *learning rate* más bajo) para que no sobreajuste en las primeras épocas.
+1. ~~Sumar la red neuronal al ensamble.~~ Hecho en el ensamble v2 (sección 11). Si se comparten los kernels originales de la red y de LightGBM v2, conviene usarlos de input en lugar de las salidas reproducidas.
+2. Seguir regularizando la red: la v2 ya no sobreajusta y mejora el RMSE, y como la red es lo que más pesa en el ensamble, cada mejora suya se traslada al resultado final.
 3. Ajustar los hiperparámetros de cada modelo **cambiando de a un parámetro por vez**, para poder atribuir cada efecto, y empezando por XGBoost: árboles más chicos y más regularizados (`max_depth` 4–6, `min_child_weight` 5–10, `reg_lambda` 2–5).
 4. Hacer que los umbrales de cada modelo sean más estables, como ya hace el ensamble: promediar los umbrales obtenidos en varios *bootstraps* del OOF en lugar de una sola corrida de Nelder-Mead.
 5. Para comparar modelos, priorizar el RMSE y el QWK OOF por fold, y tomar el score de Kaggle como un control con su margen de ruido, no como criterio único.
@@ -666,8 +699,9 @@ De todos modos, los pesos importan poco: el promedio simple tiene un RMSE de 1.0
 - **XGBoost:** Kaggle, CPU. Regresión (`reg:squarederror`), `learning_rate` 0.01, `max_depth` 7, `subsample` 0.8, `colsample_bytree` 0.6, `tree_method` `hist`, categóricas nativas, hasta 5.000 árboles con *early stopping* de 200 rondas. Semilla 42.
 - **Regresión logística:** copia de la plantilla con `MODELO = 'logreg'` y sin otros cambios. Kaggle, CPU. `LogisticRegression` multinomial (`C` 0.5, `max_iter` 2000), *one-hot* de las categóricas con `min_frequency` 20, numéricas estandarizadas con faltantes en −1; predicción continua = valor esperado de la clase. Semilla 42.
 - **Random Forest:** Kaggle, CPU. `RandomForestRegressor` (600 árboles, `min_samples_leaf` 8, `max_features` 0.33) sobre las 283 features del `01`, con target encoding de `Breed1`, `Breed2`, `State` y los tres colores calculado dentro de cada fold (suavizado 20, `GroupKFold` interno por rescatista). Semilla 42.
-- **Ensamble:** copia de `xx_ensamble`. Kaggle, sin Internet. Inputs: el `01` y los archivos de LightGBM, CatBoost y XGBoost. Pesos no negativos que suman 1 y minimizan el RMSE OOF (SLSQP); umbrales promediados en 30 *bootstraps* por rescatista; QWK validado por fold ajustando pesos y umbrales en 4 folds.
-- **Scores de Kaggle:** *Late Submission* del `submission.csv` de cada notebook (9 a 11 de diciembre de 2026). La competencia solo devuelve el Private Score.
+- **Ensamble v1:** copia de `xx_ensamble`. Kaggle, sin Internet. Inputs: el `01` y los archivos de LightGBM, CatBoost y XGBoost. Pesos no negativos que suman 1 y minimizan el RMSE OOF (SLSQP); umbrales promediados en 30 *bootstraps* por rescatista; QWK validado por fold ajustando pesos y umbrales en 4 folds.
+- **Ensamble v2:** el mismo notebook con carga por versión (cada par `oof_`/`test_` se identifica por su carpeta) y tres criterios de umbrales (`opt`, `dist`, `mix`), cada uno evaluado con validación por fold. Kaggle, sin Internet, versiones 5 (`opt`), 6 (`dist`), 7 (`mix`) y 8 (`dist`, la final). Inputs: el `01`, LightGBM, CatBoost, XGBoost, el Random Forest (solo referencia) y el dataset privado `kevinleichen/petfinder-modelos-reproducidos`. Ese dataset tiene las salidas de `03_nn`, `03_nn_v2` y `03_lgbm_v2` del repositorio, corridos sin cambios en CPU, localmente, sobre el mismo output del `01`.
+- **Scores de Kaggle:** *Late Submission* del `submission.csv` de cada notebook (9 a 11 de diciembre de 2026; ensamble v2: 15 de diciembre). La competencia solo devuelve el Private Score.
 - **Análisis adicionales de LightGBM y XGBoost** (correlaciones, distribución de clases en test, *bootstrap*, umbrales alternativos, mezclas): calculados sobre `oof_*.csv`, `test_*.csv`, `importancias_*.csv` y `submission.csv` de las versiones guardadas en Kaggle, con las etiquetas de `train.csv` de la competencia. El *bootstrap* usa 1.000 réplicas, remuestreando rescatistas completos hasta ~3.972 mascotas.
 - **Datos de CatBoost, la red neuronal y los baselines:** métricas, umbrales, mejores iteraciones o épocas, matrices de confusión, ablación e importancias, tal como los imprimen los notebooks. El RMSE OOF de CatBoost y el de la regresión logística se reconstruyeron del RMSE por fold.
-- **Figuras:** las Figuras 6, 7, 14 y 15 son los gráficos originales de los notebooks `03_catboost`, `03_nn` y `02_rf`. El resto se generó a partir de los valores que imprimen los notebooks y, para LightGBM y XGBoost, de sus archivos de salida.
+- **Figuras:** las Figuras 6, 7, 14 y 15 son los gráficos originales de los notebooks `03_catboost`, `03_nn` y `02_rf`. El resto se generó a partir de los valores que imprimen los notebooks y, para LightGBM y XGBoost, de sus archivos de salida. Las Figuras 1 y 16 se actualizaron con el ensamble v2.
