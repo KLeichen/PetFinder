@@ -14,7 +14,7 @@ Cada uno presenta los notebooks de los que es dueño (ver la tabla "Estructura d
 |---|---|
 | **Santi** | Baseline de regresión logística (`02_logreg`) |
 | **Kevin** | Preprocesamiento avanzado (`01`), baseline Random Forest (`02_rf`) y ensamble (`04_ensamble`) |
-| **Pia** | LightGBM (`03_lgbm`, `03_lgbm_v2`) y XGBoost (`03_xgb`, `03_xgb_tuning`) |
+| **Pia** | LightGBM (`03_lgbm`) y XGBoost (`03_xgb`, `03_xgb_tuning`) |
 | **Cande** | CatBoost (`03_catboost`, `03_catboost_v2`), red neuronal (`03_nn`, `03_nn_v2`, `03_nn_v3`) y la primera versión del `00` |
 
 Santi tiene menos modelos propios, así que, para que el tiempo quede parejo, además presenta el **marco común** del trabajo (problema, métrica, validación y enfoque), que es de todo el equipo. Abre y cierra la presentación.
@@ -55,7 +55,7 @@ Los números son los de la tabla de resultados del README y del [informe de mode
 
 ### 3. Pia: los boostings (5')
 
-- **LightGBM v1 → v2:** la v2 mejora en validación cruzada (QWK OOF 0.4435 → 0.4490) pero cae en Kaggle (0.42647 → 0.41232). Su análisis muestra que las dos versiones predicen casi lo mismo (correlación 0.99) y que la diferencia viene de los **umbrales**, en particular del corte entre las clases 1 y 2. Además, la diferencia es menor que el ruido del LB (±0.018).
+- **LightGBM:** la versión que queda es la v1 (QWK OOF 0.4435, LB **0.42647**, el mejor LB individual del equipo). Probó una v2 con más semillas y más regularización que mejoró en validación cruzada (QWK OOF 0.4490) pero cayó en Kaggle (0.41232), y por eso se descartó (su notebook se sacó del repo). Su análisis de esa comparación muestra que las dos versiones predecían casi lo mismo (correlación 0.99) y que la diferencia venía de los **umbrales**, en particular del corte entre las clases 1 y 2, y era menor que el ruido del LB (±0.018).
 - **XGBoost:** la v1 con los hiperparámetros de la plantilla (QWK OOF 0.4343, LB 0.41258) y el ajuste de hiperparámetros del issue #1: RMSE OOF 1.0482 → **1.0442** y QWK OOF 0.4343 → **0.4410**.
 - **Material:** informe, secciones 5 y 8, y `03_xgb_tuning.ipynb`.
 
