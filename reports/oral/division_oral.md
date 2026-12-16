@@ -4,7 +4,7 @@
 
 Este documento dice **qué presenta cada integrante en el oral**, para que cada uno (y su agente) sepa qué le toca explicar y de dónde sacar el material. La regla es que **cada uno explica lo que hizo** y que el tiempo quede **repartido en partes iguales**.
 
-> **Estado: división por temas, todavía sin slides.** La presentación se arma cuando Kevin termine el **ensamble final** (issue #3). En ese momento se asignan **slides específicas** a cada integrante y se actualiza este documento. Hasta entonces, esto define solo los temas, el orden y los tiempos.
+> **Estado: división por temas, todavía sin slides.** El **ensamble final** ya está (issues #3 y #5, LB **0.43501**). Falta armar la presentación y asignar **slides específicas** a cada integrante en este documento. Por ahora, esto define los temas, el orden y los tiempos.
 
 ## Cómo se repartió
 
@@ -34,7 +34,7 @@ Sobre 20 minutos: **5 minutos por persona**. Si el oral dura otra cosa, se manti
 
 ## Qué explica cada uno
 
-Los números son los de la tabla de resultados del README y del [informe de modelos](../informe_modelos/informe.md). Si cambian (por ejemplo, con el ensamble final o la versión ajustada de XGBoost), hay que actualizarlos acá.
+Los números son los de la tabla de resultados del README y del [informe de modelos](../informe_modelos/informe.md). Si cambian, hay que actualizarlos acá.
 
 ### 1. Santi: el problema y cómo se evalúa (4')
 
@@ -70,8 +70,10 @@ Los números son los de la tabla de resultados del README y del [informe de mode
 
 ### 5. Kevin: el ensamble (2')
 
-- **Cómo combina los modelos:** pesos que minimizan el RMSE OOF de las predicciones continuas, y umbrales calculados de nuevo sobre la combinación.
-- **Resultado:** cuánto mejora sobre cada modelo individual. Hoy: ensamble v2, QWK validado por fold 0.4518 y **LB 0.43393**. **Reemplazar por los números del ensamble final** cuando esté.
+- **Qué combina:** la versión oficial de cada modelo final: LightGBM v1, CatBoost v1, XGBoost v2 y la red v3.
+- **Cómo:** pesos que minimizan el RMSE OOF de las predicciones continuas, y umbrales calculados de nuevo sobre la combinación. Pesos: red v3 41 %, CatBoost 23 %, XGBoost v2 19 %, LightGBM 17 %. La red se lleva el mayor peso porque es la que menos se parece a los *boostings* (correlación 0.92–0.93, contra 0.95–0.98 entre *boostings*).
+- **Resultado:** RMSE OOF **1.0372** (el mejor modelo solo, 1.0431), QWK validado por fold 0.4500 y **LB 0.43501**, el mejor del equipo: +0.0085 sobre la v1 del ensamble (0.42654) y sobre el mejor modelo individual (LightGBM, 0.42647).
+- **Umbrales:** se compararon tres criterios (optimizados, por distribución y la mezcla). Empatan en validación; quedó el de distribución, que dio el mejor LB y no depende del corte inestable entre las clases 1 y 2.
 - **Material:** informe, sección 11, y `04_ensamble.ipynb`.
 
 ### 6. Santi: el cierre (1')
@@ -85,7 +87,7 @@ Los números son los de la tabla de resultados del README y del [informe de mode
 
 ## Pendiente
 
-- [ ] Kevin termina el ensamble final (issue #3) y se actualizan los números de su bloque.
-- [ ] Pia pasa el XGBoost ajustado al notebook oficial (issue #1) y se actualizan los números de su bloque.
+- [x] Kevin termina el ensamble final (issues #3 y #5) y se actualizan los números de su bloque.
+- [x] Pia pasa el XGBoost ajustado al notebook oficial (issue #1) y se actualizan los números de su bloque.
 - [ ] Se arma la presentación y se asignan **slides específicas** a cada integrante en este documento.
 - [ ] Confirmar la duración del oral y ajustar los tiempos.
