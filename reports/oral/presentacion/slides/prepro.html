@@ -1,0 +1,20 @@
+<section id="prepro" class="oscuro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">02 · Los datos</p>
+<h2 class="a" style="--i:1;">283 features que usa todo el equipo</h2>
+<div class="fila a" style="--i:2; gap:4px; margin-top:64px;">
+<div class="col" style="width:1003px;"><p class="mono c-menta">00 · features base</p><p class="grande c-crema" style="margin-top:8px;">171</p></div>
+<div class="col" style="width:657px;"><p class="mono c-sol">01 · features avanzadas</p><p class="grande c-sol" style="margin-top:8px;">+112</p></div>
+</div>
+<div class="fila" style="gap:4px; margin-top:16px;">
+<div class="barra b-menta cx" style="--i:1; width:1003px; height:96px;"></div>
+<div class="barra b-sol cx" style="--i:6; width:657px; height:96px;"></div>
+</div>
+<div class="fila" style="gap:4px; margin-top:32px;">
+<p class="chico a" style="--i:4; width:940px;">Tabulares · agregados por rescatista y por raza · texto con TF-IDF + SVD · sentiment · metadata de Google Vision · y la columna <b class="c-crema">fold</b></p>
+<p class="chico a" style="--i:5; width:657px; padding-left:63px; box-sizing:border-box;">Calidad de imagen · embeddings de la foto y de la descripción · publicaciones casi duplicadas · features relativas</p>
+</div>
+<div class="espacio"></div>
+<div class="fila a" style="--i:7; gap:20px; align-items:center;"><p class="pill pill-sol">clave</p><p class="chico c-crema">El 01 parte de la salida del 00 y conserva su columna fold. Todos los modelos leen solo el 01.</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>07</p></div>
+<aside>Kevin: el preprocesamiento son dos notebooks encadenados. El 00 arma las 171 features base (tabulares, agregados por rescatista y raza, texto, sentiment, metadata de Google Vision) y los folds. El 01 parte de esa salida y suma 112: calidad de imagen, embeddings de la foto (EfficientNet-B0) y de la descripción (transformer multilingüe), publicaciones casi duplicadas y features relativas. En total 283 features que usan todos. La primera versión del 00 la armó Cande.</aside>
+</section>

@@ -1,0 +1,26 @@
+<section id="ensamble-resultados" class="oscuro" lang="es" data-transition="fade">
+<div class="fila a" style="--i:0; gap:20px; align-items:center;"><p class="ceja">05 · Ensamble</p><p class="pill pill-sol">final</p></div>
+<h2 class="a" style="--i:1;">La mejor submission del equipo</h2>
+<div class="fila" style="gap:96px; margin-top:56px; align-items:flex-start;">
+<div class="col" style="width:640px;">
+<p class="mono tenue a" style="--i:2;">LB Kaggle (privado)</p>
+<p class="grande c-sol a" style="--i:2; margin-top:8px;">0.43501</p>
+<p class="mono c-menta a" style="--i:3; margin-top:24px;">QWK OOF 0.4530</p>
+<p class="mono c-menta a" style="--i:3; margin-top:4px;">RMSE OOF 1.0372</p>
+<p class="chico a" style="--i:4; margin-top:32px;">+0.0085 sobre el mejor modelo solo (LightGBM v1, 0.42647).</p>
+</div>
+<div class="col a" style="--i:3; flex:1; gap:24px;">
+<p class="mono tenue">Peso de cada modelo</p>
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono c-crema" style="width:190px;">Red v3</p><div class="pista-b" style="width:620px; height:40px;"><div class="barra b-sol cx" style="--i:1; width:620px; height:40px;"></div></div><p class="mono c-crema" style="width:70px; text-align:right;">41 %</p></div>
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono c-crema" style="width:190px;">CatBoost v1</p><div class="pista-b" style="width:620px; height:40px;"><div class="barra b-menta cx" style="--i:2; width:351px; height:40px;"></div></div><p class="mono c-crema" style="width:70px; text-align:right;">23 %</p></div>
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono c-crema" style="width:190px;">XGBoost v2</p><div class="pista-b" style="width:620px; height:40px;"><div class="barra b-menta cx" style="--i:3; width:284px; height:40px;"></div></div><p class="mono c-crema" style="width:70px; text-align:right;">19 %</p></div>
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono c-crema" style="width:190px;">LightGBM v1</p><div class="pista-b" style="width:620px; height:40px;"><div class="barra b-menta cx" style="--i:4; width:264px; height:40px;"></div></div><p class="mono c-crema" style="width:70px; text-align:right;">17 %</p></div>
+<div class="fila" style="gap:28px; align-items:center; margin-top:12px;">
+<div class="fila" style="gap:10px; align-items:center;"><div style="width:24px; height:24px; border-radius:6px; background:#F2B63D;"></div><p class="mono c-crema">red neuronal: 41 %</p></div>
+<div class="fila" style="gap:10px; align-items:center;"><div style="width:24px; height:24px; border-radius:6px; background:#CFE9E1;"></div><p class="mono c-crema">boostings</p></div>
+</div>
+</div>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>15</p></div>
+<aside>Kevin: el resultado. El ensamble final saca 0.43501 en Kaggle, la mejor submission del equipo y 0.0085 más que el mejor modelo solo, LightGBM v1. También es el mejor en validación: RMSE OOF 1.0372 y QWK OOF 0.4530. Los pesos premian la diversidad: la red v3 se lleva el 41 % aunque CatBoost tenga mejor RMSE, porque es la que menos se parece a los boostings. Si preguntan por los umbrales: se probaron tres criterios, empataron en validación, y quedó el de distribución (deja en test la misma proporción de clases que en train).</aside>
+</section>

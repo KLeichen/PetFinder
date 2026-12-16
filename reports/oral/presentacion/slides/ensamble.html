@@ -1,0 +1,16 @@
+<section id="ensamble" class="claro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">05 · Ensamble</p>
+<h2 class="a" style="--i:1;">Combinar modelos que se equivocan distinto</h2>
+<div class="fila" style="gap:64px; margin-top:56px;">
+<div class="col linea-c a" style="--i:2; flex:1;"><p class="mono tenue">Correlación de predicciones</p><p class="medio c-sol-t" style="margin-top:12px;">0.92 – 0.93</p><p class="chico" style="margin-top:8px;">red neuronal contra cada boosting</p></div>
+<div class="col linea-c a" style="--i:3; flex:1;"><p class="mono tenue">Correlación de predicciones</p><p class="medio c-bosque" style="margin-top:12px;">0.95 – 0.98</p><p class="chico" style="margin-top:8px;">entre los boostings</p></div>
+</div>
+<div class="espacio"></div>
+<div class="fila" style="gap:24px;">
+<div class="tarjeta col a" style="--i:4; flex:1;"><p class="n44 c-sol-t">1</p><h3 style="margin-top:12px;">Una versión por modelo</h3><p class="chico" style="margin-top:8px;">LightGBM v1, CatBoost v1, XGBoost v2 y la red v3.</p></div>
+<div class="tarjeta col a" style="--i:5; flex:1;"><p class="n44 c-sol-t">2</p><h3 style="margin-top:12px;">Pesos óptimos</h3><p class="chico" style="margin-top:8px;">Promedio ponderado de las predicciones continuas, con los pesos que minimizan el RMSE OOF.</p></div>
+<div class="tarjeta col a" style="--i:6; flex:1;"><p class="n44 c-sol-t">3</p><h3 style="margin-top:12px;">Umbrales nuevos</h3><p class="chico" style="margin-top:8px;">Los cortes se calculan de nuevo sobre la combinación, sin heredar los de cada modelo.</p></div>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>14</p></div>
+<aside>Kevin: por qué combinar. Cuanto menos se parecen los errores de dos modelos, más suma combinarlos: la red se correlaciona 0.92 a 0.93 con los boostings, y los boostings entre sí 0.95 a 0.98. El ensamble toma la versión oficial de cada modelo final, combina sus predicciones continuas con los pesos que minimizan el RMSE OOF y vuelve a calcular los umbrales sobre la combinación.</aside>
+</section>

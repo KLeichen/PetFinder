@@ -1,0 +1,41 @@
+<section id="red-versiones" class="oscuro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">04 · CatBoost y red neuronal</p>
+<h2 class="a" style="--i:1;">De sobreajustar a una red estable</h2>
+<div class="fila" style="gap:32px; margin-top:48px;">
+<div class="tarjeta-d col a" style="--i:2; flex:1;">
+<p class="pill pill-gris" style="align-self:flex-start;">v1</p>
+<h3 style="margin-top:20px;">Red 512-256-64</h3>
+<p class="mono tenue" style="margin-top:8px;">dropout 0.3 · weight decay 1e-4</p>
+<p class="mono c-crema" style="margin-top:28px;">Mejor época: 1 a 4</p>
+<div style="position:relative; width:440px; height:20px; margin-top:12px; background:#183D2E; border-radius:10px;"><div class="cx" style="--i:2; position:absolute; left:15px; top:0; width:44px; height:20px; border-radius:10px; background:#93B0A2;"></div></div>
+<div class="fila" style="width:440px; justify-content:space-between; margin-top:6px;"><p class="mono tenue">0</p><p class="mono tenue">15</p><p class="mono tenue">30 épocas</p></div>
+<p class="mono tenue" style="margin-top:28px;">RMSE OOF</p>
+<p class="medio c-crema">1.0457</p>
+<p class="mono tenue" style="margin-top:8px;">QWK 0.4438 · LB 0.40973</p>
+</div>
+<div class="tarjeta-d col a" style="--i:3; flex:1;">
+<p class="pill pill-gris" style="align-self:flex-start;">v2</p>
+<h3 style="margin-top:20px;">Más regularización</h3>
+<p class="mono tenue" style="margin-top:8px;">256-128 · dropout 0.5 · wd 1e-2</p>
+<p class="mono c-crema" style="margin-top:28px;">Mejor época: 8 a 27</p>
+<div style="position:relative; width:440px; height:20px; margin-top:12px; background:#183D2E; border-radius:10px;"><div class="cx" style="--i:4; position:absolute; left:117px; top:0; width:279px; height:20px; border-radius:10px; background:#CFE9E1;"></div></div>
+<div class="fila" style="width:440px; justify-content:space-between; margin-top:6px;"><p class="mono tenue">0</p><p class="mono tenue">15</p><p class="mono tenue">30 épocas</p></div>
+<p class="mono tenue" style="margin-top:28px;">RMSE OOF</p>
+<p class="medio c-crema">1.0442</p>
+<p class="mono tenue" style="margin-top:8px;">QWK 0.4414 · sin enviar a Kaggle</p>
+</div>
+<div class="tarjeta-d col a" style="--i:4; flex:1; border:3px solid #F2B63D;">
+<p class="pill pill-sol" style="align-self:flex-start;">v3 · la que queda</p>
+<h3 style="margin-top:20px;">8 semillas por fold</h3>
+<p class="mono tenue" style="margin-top:8px;">la v2, promediando 8 redes</p>
+<p class="mono c-crema" style="margin-top:28px;">Mejor época: 8 a 29</p>
+<div style="position:relative; width:440px; height:20px; margin-top:12px; background:#183D2E; border-radius:10px;"><div class="cx" style="--i:6; position:absolute; left:117px; top:0; width:308px; height:20px; border-radius:10px; background:#F2B63D;"></div></div>
+<div class="fila" style="width:440px; justify-content:space-between; margin-top:6px;"><p class="mono tenue">0</p><p class="mono tenue">15</p><p class="mono tenue">30 épocas</p></div>
+<p class="mono tenue" style="margin-top:28px;">RMSE OOF</p>
+<p class="medio c-sol">1.0437</p>
+<p class="mono c-crema" style="margin-top:8px;">QWK 0.4432 · LB 0.40993</p>
+</div>
+</div>
+<div class="pie"><p>Mejor época: la que eligió el early stopping en cada fold</p><p>13</p></div>
+<aside>Cande: la v1 sobreajustaba: la mejor época caía entre la 1 y la 4, o sea que la red empeoraba casi desde el arranque. La v2 regularizó (red más chica, dropout 0.5, weight decay 1e-2, learning rate más bajo) y la red empezó a mejorar durante unas 15 épocas. La v3 promedia 8 redes por fold en vez de 3 y logra el mejor RMSE OOF, 1.0437, que es lo que usa el ensamble para elegir los pesos. Antes de correrla fijamos el criterio: pasaba a ser la oficial si bajaba el RMSE y el QWK no caía más de 0.005. Lo cumplió.</aside>
+</section>

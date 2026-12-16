@@ -1,0 +1,20 @@
+<section id="xgb" class="claro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">03 · Boostings</p>
+<h2 class="a" style="--i:1;">XGBoost: ajustar hiperparámetros sí sumó</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:64px; margin-top:56px;">
+<div class="col linea-c a" style="--i:2;"><p class="mono tenue">RMSE OOF · menor es mejor</p><p class="n44 tenue" style="margin-top:20px; text-decoration:line-through;">1.0482</p><p class="grande c-bosque" style="margin-top:4px; font-size:120px;">1.0442</p><p class="pill pill-sol" style="align-self:flex-start; margin-top:20px;">−0.0040</p></div>
+<div class="col linea-c a" style="--i:3;"><p class="mono tenue">QWK OOF</p><p class="n44 tenue" style="margin-top:20px; text-decoration:line-through;">0.4343</p><p class="grande c-bosque" style="margin-top:4px; font-size:120px;">0.4410</p><p class="pill pill-sol" style="align-self:flex-start; margin-top:20px;">+0.0067</p></div>
+<div class="col linea-c a" style="--i:4;"><p class="mono tenue">LB Kaggle (privado)</p><p class="n44 tenue" style="margin-top:20px; text-decoration:line-through;">0.41258</p><p class="grande c-bosque" style="margin-top:4px; font-size:120px;">0.41813</p><p class="pill pill-sol" style="align-self:flex-start; margin-top:20px;">+0.0056</p></div>
+</div>
+<div class="espacio"></div>
+<p class="mono tenue a" style="--i:5;">Búsqueda por pasos: un cambio se adopta solo si baja el RMSE OOF</p>
+<div class="fila a" style="--i:6; gap:16px; margin-top:20px; flex-wrap:wrap;">
+<p class="pill pill-bosque">min_child_weight 10 ✓</p>
+<p class="pill pill-bosque">reg_lambda 5 ✓</p>
+<p class="pill pill-bosque">colsample_bytree 0.4 ✓</p>
+<p class="pill pill-bosque">3 semillas ✓</p>
+<p class="pill pill-claro">max_depth 4–6 ✗ queda en 7</p>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
+<aside>Pia: XGBoost. La v1 con los hiperparámetros de la plantilla era el modelo final más bajo. En el issue 1 ajustó hiperparámetros de a un grupo por vez y adoptó cada cambio solo si bajaba el RMSE OOF. Se quedaron min_child_weight 10, reg_lambda 5, colsample_bytree 0.4 y 3 semillas; bajar la profundidad no mejoró. La v2 mejora en las tres medidas.</aside>
+</section>

@@ -1,0 +1,41 @@
+<section id="marco" class="claro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">01 · Cómo se evalúa</p>
+<h2 class="a" style="--i:1;">Un mismo marco para todos los modelos</h2>
+<div class="fila" style="gap:72px; margin-top:40px;">
+<div class="col a" style="--i:2; width:840px; gap:8px;">
+<div style="display:grid; grid-template-columns:150px 130px 130px 130px 130px 130px; gap:8px;"><p class="mono tenue">&#160;</p><p class="mono tenue" style="text-align:center;">grupo 1</p><p class="mono tenue" style="text-align:center;">grupo 2</p><p class="mono tenue" style="text-align:center;">grupo 3</p><p class="mono tenue" style="text-align:center;">grupo 4</p><p class="mono tenue" style="text-align:center;">grupo 5</p></div>
+<div style="display:grid; grid-template-columns:150px 130px 130px 130px 130px 130px; gap:8px;"><p class="mono c-bosque" style="align-self:center;">Fold 1</p><div class="celda" style="background:#F2B63D; color:#183D2E; font-weight:700;">valida</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div></div>
+<div style="display:grid; grid-template-columns:150px 130px 130px 130px 130px 130px; gap:8px;"><p class="mono c-bosque" style="align-self:center;">Fold 2</p><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#F2B63D; color:#183D2E; font-weight:700;">valida</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div></div>
+<div style="display:grid; grid-template-columns:150px 130px 130px 130px 130px 130px; gap:8px;"><p class="mono c-bosque" style="align-self:center;">Fold 3</p><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#F2B63D; color:#183D2E; font-weight:700;">valida</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div></div>
+<div style="display:grid; grid-template-columns:150px 130px 130px 130px 130px 130px; gap:8px;"><p class="mono c-bosque" style="align-self:center;">Fold 4</p><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#F2B63D; color:#183D2E; font-weight:700;">valida</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div></div>
+<div style="display:grid; grid-template-columns:150px 130px 130px 130px 130px 130px; gap:8px;"><p class="mono c-bosque" style="align-self:center;">Fold 5</p><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#E6DDCB; color:#41554B;">entrena</div><div class="celda" style="background:#F2B63D; color:#183D2E; font-weight:700;">valida</div></div>
+</div>
+<div class="col" style="flex:1; gap:20px;">
+<p class="chico a" style="--i:3;"><b class="c-bosque">Agrupados por rescatista:</b> uno mismo nunca está en train y en validación a la vez, igual que entre train y test.</p>
+<p class="chico a" style="--i:4;"><b class="c-bosque">Fijos para todos:</b> se generan una sola vez en el 00 y todos los modelos los usan, así los resultados se comparan.</p>
+<p class="chico a" style="--i:5;"><b class="c-bosque">Regresión + umbrales:</b> cada modelo predice un número continuo, y 4 cortes lo convierten en clase.</p>
+</div>
+</div>
+<div class="a" style="--i:6; position:relative; height:96px; margin-top:44px;">
+<div style="position:absolute; left:0; top:0; width:1664px; height:96px; border-radius:24px; background:linear-gradient(90deg,#CFE9E1,#5FA88F 50%,#183D2E); display:flex; align-items:center; justify-content:space-between; padding:0 36px; box-sizing:border-box;">
+<p class="mono" style="width:80px; font-weight:700; color:#183D2E;">0.0</p>
+<p style="width:640px; font-size:28px; font-weight:800; color:#183D2E; text-align:center;">Predicción continua del modelo</p>
+<p class="mono" style="width:80px; font-weight:700; color:#F5F0E6; text-align:right;">4.0</p>
+</div>
+<div class="fragment" data-fragment-index="1" style="position:absolute; left:0; top:0; width:1664px; height:96px; display:flex; border-radius:24px; overflow:hidden;">
+<div style="width:13.25%; background:#CFE9E1; display:flex; align-items:center; justify-content:center;"><p class="n44 c-bosque">0</p></div>
+<div style="width:39.5%; background:#9FD0C0; display:flex; align-items:center; justify-content:center; border-left:4px solid #F5F0E6;"><p class="n44 c-bosque">1</p></div>
+<div style="width:10%; background:#5FA88F; display:flex; align-items:center; justify-content:center; border-left:4px solid #F5F0E6;"><p class="n44 c-bosque">2</p></div>
+<div style="width:8.5%; background:#2F6B4F; display:flex; align-items:center; justify-content:center; border-left:4px solid #F5F0E6;"><p class="n44 c-crema">3</p></div>
+<div style="width:28.75%; background:#183D2E; display:flex; align-items:center; justify-content:center; border-left:4px solid #F5F0E6;"><p class="n44 c-crema">4</p></div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="1" style="display:flex; margin-top:12px; height:32px;">
+<p class="mono c-sol-t" style="width:13.25%; text-align:right; font-weight:700;">0.53</p>
+<p class="mono c-sol-t" style="width:39.5%; text-align:right; font-weight:700;">2.11</p>
+<p class="mono c-sol-t" style="width:10%; text-align:right; font-weight:700;">2.51</p>
+<p class="mono c-sol-t" style="width:8.5%; text-align:right; font-weight:700;">2.85</p>
+</div>
+<div class="pie"><p>Cortes de ejemplo: los optimizados del ensamble</p><p>05</p></div>
+<aside>Santi: el marco común. Los folds se arman agrupando por rescatista, así uno mismo nunca queda en train y en validación a la vez, como pasa entre train y test. Se generan una sola vez en el 00 y todos los modelos los usan: por eso se pueden comparar. Abajo, la barra degradada es la predicción continua de un modelo. CLIC: aparecen los cuatro umbrales que maximizan el QWK y la barra queda dividida en clases. Por ejemplo, todo lo que cae entre 0.53 y 2.11 es clase 1.</aside>
+</section>

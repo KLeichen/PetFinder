@@ -1,0 +1,13 @@
+<section id="desafios" class="oscuro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">01 · El problema</p>
+<h2 class="a" style="--i:1;">Tres cosas que lo hacen difícil</h2>
+<div class="espacio"></div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:64px;">
+<div class="col linea-o a" style="--i:2;"><p class="grande c-sol">16×</p><h3 style="margin-top:24px;">La métrica: QWK</h3><p class="chico" style="margin-top:8px;">Errar por 4 clases pesa 16 veces más que errar por una. El Quadratic Weighted Kappa castiga los errores lejanos.</p></div>
+<div class="col linea-o a" style="--i:3;"><p class="grande c-sol">2,7 %</p><h3 style="margin-top:24px;">Una clase casi vacía</h3><p class="chico" style="margin-top:8px;">Solo el 2,7 % se adopta el mismo día. Ningún modelo logra distinguir la clase 0.</p></div>
+<div class="col linea-o a" style="--i:4;"><p class="grande c-sol">0</p><h3 style="margin-top:24px;">Rescatistas compartidos</h3><p class="chico" style="margin-top:8px;">Ningún rescatista de test aparece en train. Si validamos mezclándolos, el resultado da mejor que en Kaggle.</p></div>
+</div>
+<div class="espacio"></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>04</p></div>
+<aside>Santi: por qué no es un problema trivial. La métrica QWK usa pesos cuadráticos: un error de 4 clases pesa 16 veces uno de 1 clase. La clase 0 es muy minoritaria. Y un mismo rescatista publica muchas mascotas, pero los rescatistas de test no están en train, así que la validación tiene que respetar eso.</aside>
+</section>

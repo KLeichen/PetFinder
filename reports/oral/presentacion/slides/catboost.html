@@ -1,0 +1,25 @@
+<section id="catboost" class="menta" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">04 · CatBoost y red neuronal</p>
+<h2 class="a" style="--i:1;">CatBoost: el mejor QWK de un modelo solo</h2>
+<div class="fila" style="gap:96px; margin-top:56px; align-items:flex-start;">
+<div class="col" style="width:640px;">
+<p class="mono tenue a" style="--i:2;">QWK OOF · v1</p>
+<p class="grande c-bosque a" style="--i:2; margin-top:8px;">0.4468</p>
+<p class="mono a" style="--i:3; margin-top:24px; color:#2F4A3E;">RMSE 1.0431 · LB 0.41816</p>
+<div class="col a" style="--i:4; gap:14px; margin-top:48px;">
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono c-bosque" style="width:170px; font-weight:700;">CatBoost</p><div style="width:320px; height:24px; background:#B5D8CB; border-radius:8px;"><div class="barra b-bosque cx" style="--i:1; width:269px; height:24px;"></div></div><p class="mono c-bosque" style="font-weight:700;">0.4468</p></div>
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono" style="width:170px; color:#2F4A3E;">LightGBM</p><div style="width:320px; height:24px; background:#B5D8CB; border-radius:8px;"><div class="barra cx" style="--i:2; width:216px; height:24px; background:#5FA88F;"></div></div><p class="mono" style="color:#2F4A3E;">0.4435</p></div>
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono" style="width:170px; color:#2F4A3E;">Red v3</p><div style="width:320px; height:24px; background:#B5D8CB; border-radius:8px;"><div class="barra cx" style="--i:3; width:211px; height:24px; background:#5FA88F;"></div></div><p class="mono" style="color:#2F4A3E;">0.4432</p></div>
+<div class="fila" style="gap:20px; align-items:center;"><p class="mono" style="width:170px; color:#2F4A3E;">XGBoost v2</p><div style="width:320px; height:24px; background:#B5D8CB; border-radius:8px;"><div class="barra cx" style="--i:4; width:160px; height:24px; background:#5FA88F;"></div></div><p class="mono" style="color:#2F4A3E;">0.4410</p></div>
+<p class="mono tenue">QWK OOF · eje de 0.430 a 0.450</p>
+</div>
+</div>
+<div class="col" style="flex:1;">
+<div class="fila a" style="--i:3; gap:32px; align-items:flex-start; border-top:2px solid #183D2E; padding:20px 0;"><p class="n44" style="width:48px; color:#6E4800;">1</p><div class="col" style="flex:1;"><h3>Categóricas nativas, sin fuga</h3><p class="chico" style="margin-top:6px;">Cambia cada categoría (raza, color, estado…) por el promedio del target calculado solo con las filas anteriores, en un orden al azar.</p></div></div>
+<div class="fila a" style="--i:4; gap:32px; align-items:flex-start; border-top:2px solid #9DC4B5; padding:20px 0;"><p class="n44" style="width:48px; color:#6E4800;">2</p><div class="col" style="flex:1;"><h3>Una v2 con la descripción como texto</h3><p class="chico" style="margin-top:6px;">El texto quedó 1.º en importancia, pero el RMSE no cambió: el 01 ya resume la descripción.</p></div></div>
+<div class="fila a" style="--i:5; gap:32px; align-items:flex-start; border-top:2px solid #9DC4B5; border-bottom:2px solid #9DC4B5; padding:20px 0;"><p class="n44" style="width:48px; color:#6E4800;">3</p><div class="col" style="flex:1;"><h3>Se quedó la v1</h3><p class="chico" style="margin-top:6px;">La caída de QWK de la v2 venía de un umbral, no de peores predicciones.</p></div></div>
+</div>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>11</p></div>
+<aside>Cande: CatBoost es un gradient boosting como LightGBM y XGBoost, pero codifica las 16 categóricas de forma nativa con ordered target statistics: reemplaza cada categoría por el promedio del target calculado solo con las filas anteriores en un orden al azar, así no filtra el target. Es el mejor QWK OOF de un modelo individual del equipo, aunque los cuatro están cerca. La v2 sumó la descripción como text feature y 3 semillas: el texto quedó primero en importancia, pero el RMSE quedó igual (1.0427), así que no aportaba información nueva. Se quedó la v1.</aside>
+</section>

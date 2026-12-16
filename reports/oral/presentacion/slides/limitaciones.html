@@ -1,0 +1,13 @@
+<section id="limitaciones" class="claro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">06 · Conclusiones</p>
+<h2 class="a" style="--i:1;">Lo que estos números no dicen</h2>
+<div class="espacio"></div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:64px;">
+<div class="col linea-c a" style="--i:2;"><p class="grande c-sol-t">±0.018</p><h3 style="margin-top:24px;">El ruido del LB</h3><p class="chico" style="margin-top:8px;">El score de Kaggle es una sola medición sobre unas 4.000 mascotas. Por eso decidimos con la validación cruzada, no con el LB.</p></div>
+<div class="col linea-c a" style="--i:3;"><p class="grande c-bosque">OOF</p><h3 style="margin-top:24px;">Algo optimista</h3><p class="chico" style="margin-top:8px;">Los umbrales y el early stopping se ajustan con los mismos folds que se evalúan. Afecta a todos los modelos por igual.</p></div>
+<div class="col linea-c a" style="--i:4;"><p class="grande c-bosque">2,7 %</p><h3 style="margin-top:24px;">La clase 0</h3><p class="chico" style="margin-top:8px;">Ningún modelo distingue las adopciones del mismo día. Para el QWK cuesta poco, pero es un límite real.</p></div>
+</div>
+<div class="espacio"></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>17</p></div>
+<aside>Pia: limitaciones. El LB tiene un ruido de más o menos 0.018, mayor que muchas de las diferencias entre versiones. El QWK OOF es algo optimista porque umbrales y early stopping se ajustan sobre los mismos folds: se ve en el gráfico anterior, todos pierden al pasar a Kaggle. Y la clase 0 prácticamente no se predice.</aside>
+</section>

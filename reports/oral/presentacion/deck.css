@@ -1,0 +1,114 @@
+/* PetFinder · oral
+   Paleta: bosque #183D2E · crema #F5F0E6 · menta #CFE9E1 · sol #F2B63D
+   Codificación fija: QWK OOF (validación) = verde/menta · LB Kaggle = sol
+   Escala: 160 / 72 / 44 / 32 / 24 */
+
+body { font-family: 'Nunito Sans', Arial, sans-serif; font-size: 32px; line-height: 1.4; color: #41554B; }
+p { font-size: 32px; line-height: 1.4; }
+
+section { box-sizing: border-box; padding: 128px 128px 160px; display: flex; flex-direction: column; }
+section.oscuro { background: #183D2E; color: #B9CFC4; }
+section.claro { background: #F5F0E6; color: #41554B; }
+section.menta { background: #CFE9E1; color: #2F4A3E; }
+
+/* Ceja (sección) y títulos */
+.ceja { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; line-height: 1.2; }
+.oscuro .ceja { color: #F2B63D; }
+.claro .ceja { color: #8A5A00; }
+.menta .ceja { color: #6E4800; }
+
+h1, h2, h3 { font-family: 'Fredoka', Arial, sans-serif; }
+h2 { font-size: 72px; font-weight: 600; line-height: 1.08; letter-spacing: -1px; margin-top: 16px; }
+.oscuro h1, .oscuro h2, .oscuro h3 { color: #F5F0E6; }
+.claro h1, .claro h2, .claro h3, .menta h1, .menta h2, .menta h3 { color: #183D2E; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
+
+.lead { font-size: 32px; line-height: 1.4; margin-top: 24px; }
+.chico { font-size: 24px; line-height: 1.4; }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.3; }
+.oscuro .tenue { color: #93B0A2; }
+.claro .tenue { color: #5E6E66; }
+.menta .tenue { color: #44604F; }
+
+/* Colores de texto */
+.c-sol { color: #F2B63D; }
+.c-sol-t { color: #8A5A00; }
+.c-menta { color: #CFE9E1; }
+.c-crema { color: #F5F0E6; }
+.c-bosque { color: #183D2E; }
+
+/* Números */
+.grande { font-family: 'Fredoka', Arial, sans-serif; font-size: 160px; font-weight: 600; line-height: 1; letter-spacing: -3px; }
+.medio { font-family: 'Fredoka', Arial, sans-serif; font-size: 72px; font-weight: 600; line-height: 1.05; letter-spacing: -1px; }
+.n44 { font-family: 'Fredoka', Arial, sans-serif; font-size: 44px; font-weight: 600; line-height: 1.1; }
+
+/* Pie: una fila fija */
+.pie { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.2; }
+.pie p { font-size: 24px; line-height: 1.2; }
+.oscuro .pie { color: #8FAA9C; }
+.claro .pie { color: #5E6E66; }
+.menta .pie { color: #44604F; }
+
+/* Layout */
+.fila { display: flex; gap: 32px; }
+.col { display: flex; flex-direction: column; }
+.espacio { flex: 1; }
+.tarjeta { background: #FFFCF5; border: 1px solid #E2D9C6; border-radius: 24px; padding: 32px; box-sizing: border-box; }
+.tarjeta-d { background: #22503C; border: 1px solid #2E6049; border-radius: 24px; padding: 32px; box-sizing: border-box; }
+.linea-o { border-top: 2px solid #3E6B57; padding-top: 16px; }
+.linea-c { border-top: 2px solid #183D2E; padding-top: 16px; }
+
+/* Píldoras */
+.pill { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; line-height: 1; padding: 10px 18px; border-radius: 999px; white-space: nowrap; }
+.pill-sol { background: #F2B63D; color: #183D2E; }
+.pill-menta { background: #CFE9E1; color: #183D2E; }
+.pill-bosque { background: #183D2E; color: #F5F0E6; }
+.pill-gris { background: #2E6049; color: #F5F0E6; }
+.pill-claro { background: #E6DDCB; color: #183D2E; }
+
+/* Barras */
+.pista-b { background: #E6DDCB; border-radius: 8px; }
+.oscuro .pista-b { background: #22503C; }
+.barra { border-radius: 8px; }
+.b-sol { background: #F2B63D; }
+.b-bosque { background: #183D2E; }
+.b-menta { background: #CFE9E1; }
+.b-verde { background: #5FA88F; }
+
+/* Gráfico de puntos (validación contra Kaggle) */
+.pista { position: relative; }
+.eje { position: absolute; height: 4px; border-radius: 2px; background: #DDD3BF; }
+.oscuro .eje { background: #2E6049; }
+.tramo { position: absolute; height: 4px; border-radius: 2px; }
+.punto { position: absolute; width: 28px; height: 28px; border-radius: 14px; box-sizing: border-box; }
+.p-oof-c { background: #183D2E; border: 3px solid #F5F0E6; }
+.p-lb-c { background: #B86E00; border: 3px solid #F5F0E6; }
+.p-oof-o { background: #CFE9E1; border: 3px solid #183D2E; }
+.p-lb-o { background: #F2B63D; border: 3px solid #183D2E; }
+.val { position: absolute; width: 120px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.2; }
+
+/* Celdas (folds) */
+.celda { height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; }
+
+/* Mosaico */
+.tile { border-radius: 28px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tile .dig { font-family: 'Fredoka', Arial, sans-serif; font-size: 120px; font-weight: 600; line-height: 1; }
+
+/* Movimiento: el estado final es la regla base; el inicio va en from */
+@keyframes sube { from { opacity: 0; transform: translateY(28px); } }
+@keyframes aparece { from { opacity: 0; } }
+@keyframes crece { from { transform: scaleX(0); } }
+@keyframes creceY { from { transform: scaleY(0); } }
+@keyframes zoom { from { opacity: 0; transform: scale(.85) rotate(-4deg); } }
+@keyframes cae { from { opacity: 0; transform: translateY(-24px) scale(1.4); } }
+
+.a { animation: sube .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+.f { animation: aparece .9s ease both; animation-delay: calc(var(--i, 0) * 110ms); }
+.z { animation: zoom .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+.cx { transform-origin: left center; animation: crece 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 100ms + 250ms); }
+.cy { transform-origin: center bottom; animation: creceY 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 100ms + 250ms); }
+.punto { animation: cae .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms + 400ms); }
+
+/* Pasos al ritmo del orador */
+.fragment { opacity: 0; transform: translateY(20px); transition: opacity .45s ease, transform .45s ease; }
+.fragment.visible { opacity: 1; transform: none; }

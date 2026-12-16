@@ -4,7 +4,7 @@
 
 Este documento dice **qué presenta cada integrante en el oral**, para que cada uno (y su agente) sepa qué le toca explicar y de dónde sacar el material. La regla es que **cada uno explica lo que hizo** y que el tiempo quede **repartido en partes iguales**.
 
-> **Estado: división por temas, todavía sin slides.** El **ensamble final** ya está (issues #3 y #5, LB **0.43501**). Falta armar la presentación y asignar **slides específicas** a cada integrante en este documento. Por ahora, esto define los temas, el orden y los tiempos.
+> **Estado: presentación armada y slides asignadas.** La presentación está en [`presentacion/`](presentacion/) (abrir `todas_las_slides.html` en el navegador para verlas todas seguidas). Cada slide tiene notas para el orador con lo que hay que decir. Usa los números del **ensamble final** (LB **0.43501**).
 
 ## Cómo se repartió
 
@@ -17,77 +17,76 @@ Cada uno presenta los notebooks de los que es dueño (ver la tabla "Estructura d
 | **Pia** | LightGBM (`03_lgbm`) y XGBoost (`03_xgb`, `03_xgb_tuning`) |
 | **Cande** | CatBoost (`03_catboost`, `03_catboost_v2`), red neuronal (`03_nn`, `03_nn_v2`, `03_nn_v3`) y la primera versión del `00` |
 
-Santi tiene menos modelos propios, así que, para que el tiempo quede parejo, además presenta el **marco común** del trabajo (problema, métrica, validación y enfoque), que es de todo el equipo. Abre y cierra la presentación.
+Santi tiene menos modelos propios, así que además presenta el **marco común** (problema, métrica, validación y enfoque), que es de todo el equipo, y abre la presentación. Las dos slides de cierre se reparten según de dónde sale cada idea: la **comparación y las limitaciones** salen del análisis de Pia (validación contra Kaggle y ruido del LB), y las **conclusiones** las presenta Cande, porque la principal (combinar suma, y lo que más suma es la red) sale de su modelo.
 
-## Orden y tiempos
+## Slides de cada uno
 
 Sobre 20 minutos: **5 minutos por persona**. Si el oral dura otra cosa, se mantienen las mismas proporciones.
 
-| # | Quién | Bloque | Tiempo |
+| # | Slide | Quién | Tiempo |
 |---|---|---|---|
-| 1 | Santi | El problema y cómo se evalúa, más el baseline de regresión logística | 4' |
-| 2 | Kevin | Preprocesamiento y baseline Random Forest | 3' |
-| 3 | Pia | LightGBM y XGBoost | 5' |
-| 4 | Cande | CatBoost y red neuronal | 5' |
-| 5 | Kevin | Ensamble | 2' |
-| 6 | Santi | Conclusiones y limitaciones | 1' |
+| 1 | Portada: ¿Cuánto tarda en adoptarse una mascota? | Santi | 5' en total (las slides 1 y 2 son de 15 segundos) |
+| 2 | Recorrido | Santi | |
+| 3 | El problema: predecir en cuánto tiempo se adopta | Santi | |
+| 4 | Tres cosas que lo hacen difícil | Santi | |
+| 5 | Un mismo marco para todos los modelos | Santi | |
+| 6 | Regresión logística: el piso a superar | Santi | |
+| 7 | 283 features que usa todo el equipo | Kevin | 2'30" |
+| 8 | Random Forest: las features del 01 suman | Kevin | |
+| 9 | LightGBM: el mejor modelo solo en Kaggle | Pia | 3' |
+| 10 | XGBoost: ajustar hiperparámetros sí sumó | Pia | |
+| 11 | CatBoost: el mejor QWK de un modelo solo | Cande | 4' |
+| 12 | Red neuronal: el único modelo sin árboles | Cande | |
+| 13 | De sobreajustar a una red estable | Cande | |
+| 14 | Combinar modelos que se equivocan distinto | Kevin | 2'30" |
+| 15 | La mejor submission del equipo | Kevin | |
+| 16 | Todos los modelos: validación contra Kaggle | Pia | 2' |
+| 17 | Lo que estos números no dicen (limitaciones) | Pia | |
+| 18 | Qué nos llevamos (conclusiones) | Cande | 1' |
+| 19 | ¿Preguntas? | Todos | |
+
+**Clics:** las slides 5 (aparecen los umbrales), 9 (la v2 de LightGBM), 16 (aparece el ensamble) y 18 (una conclusión por clic) tienen pasos que se muestran con un clic. Está anotado en las notas de cada slide.
 
 ## Qué explica cada uno
 
-Los números son los de la tabla de resultados del README y del [informe de modelos](../informe_modelos/informe.md). Si cambian, hay que actualizarlos acá.
+Los números son los de la tabla de resultados del README y del [informe de modelos](../informe_modelos/informe.md). Si cambian, hay que actualizarlos acá y en las slides.
 
-### 1. Santi: el problema y cómo se evalúa (4')
+### Santi: el problema y cómo se evalúa (slides 1 a 6)
 
-- **Problema:** qué es PetFinder.my y qué se predice. `AdoptionSpeed` es una variable ordinal de 0 a 4: 0 = mismo día · 1 = 1–7 días · 2 = 8–30 días · 3 = 31–90 días · 4 = no adoptada a los 100 días.
-- **Datos:** 14.993 mascotas en train y 3.972 en test; atributos tabulares, descripción, fotos y metadata. Las clases están desbalanceadas: la clase 0 es solo el 2,7 %.
-- **Métrica:** Quadratic Weighted Kappa (QWK). Penaliza más los errores lejanos, como predecir 4 cuando era 0, que los cercanos.
-- **Validación:** 5 folds fijos, agrupados por rescatista (`StratifiedGroupKFold`). Ningún rescatista aparece a la vez en train y en test; un split sin agrupar daría un resultado optimista que no coincide con Kaggle. Todos los modelos usan los mismos folds.
-- **Enfoque común:** cada modelo predice un valor continuo (regresión) y después se buscan los 4 umbrales que maximizan el QWK.
-- **Su modelo:** baseline de regresión logística, QWK OOF **0.4248** y LB **0.39848**. Es el piso que tiene que superar cualquier modelo final.
+- **Slide 3, problema:** qué es PetFinder.my y qué se predice. `AdoptionSpeed` es una variable ordinal de 0 a 4: 0 = mismo día · 1 = 1–7 días · 2 = 8–30 días · 3 = 31–90 días · 4 = no adoptada a los 100 días. 14.993 mascotas en train y 3.972 en test. La clase 0 es solo el 2,7 %.
+- **Slide 4, por qué es difícil:** la métrica es Quadratic Weighted Kappa (QWK), que castiga más los errores lejanos (errar por 4 clases pesa 16 veces más que por 1); la clase 0 casi no tiene ejemplos; y los rescatistas de test no están en train.
+- **Slide 5, marco común:** 5 folds fijos agrupados por rescatista (`StratifiedGroupKFold`), iguales para todos los modelos. Cada modelo predice un número continuo y 4 umbrales lo pasan a clase (con un clic aparecen los cortes).
+- **Slide 6, su modelo:** regresión logística, QWK OOF **0.4248** y LB **0.39848**. Es el piso que tiene que superar cualquier modelo final.
 - **Material:** informe, secciones 1 a 3 y 9.
 
-### 2. Kevin: los datos que usa todo el equipo (3')
+### Kevin: los datos (slides 7 y 8) y el ensamble (slides 14 y 15)
 
-- **Preprocesamiento:** son dos notebooks encadenados, y los modelos leen solo la salida del `01`, que **parte de la salida del `00`**. El `00` arma las features base y los folds agrupados por rescatista: tabulares, agregados por rescatista y por raza, texto, sentiment y metadata de Google Vision. El `01` suma calidad de imagen, embeddings de la foto (EfficientNet-B0) y de la descripción (transformer multilingüe), publicaciones casi duplicadas y features relativas. En total, **283 features** (171 del `00` + 112 del `01`), que usan todos los modelos, y la misma columna `fold` del `00`, que el `01` conserva sin cambios.
-- **Su baseline:** Random Forest, QWK OOF **0.4208** y LB **0.39375**. La ablación muestra que las features del `01` suman **+0.014 de QWK**.
-- **Material:** README (detalle del Random Forest) e informe, secciones 2 y 10.
-- **Nota:** la primera versión del `00` la armó Cande y Kevin la editó. Se presenta en este bloque para contar el preprocesamiento de una sola vez (decidido el 15/12).
+- **Slide 7, preprocesamiento:** dos notebooks encadenados. El `00` arma 171 features base y los folds (tabulares, agregados por rescatista y raza, texto, sentiment y metadata de Google Vision). El `01` parte de la salida del `00` y suma 112: calidad de imagen, embeddings de la foto y de la descripción, publicaciones casi duplicadas y features relativas. En total **283 features**, que usan todos los modelos. La primera versión del `00` la armó Cande y Kevin la editó; se cuenta acá para presentar el preprocesamiento de una sola vez.
+- **Slide 8, su baseline:** Random Forest, QWK OOF **0.4208** y LB **0.39375**. La ablación muestra que las features del `01` suman **+0.014 de QWK**.
+- **Slide 14, cómo combina:** una versión por modelo (LightGBM v1, CatBoost v1, XGBoost v2 y red v3), pesos que minimizan el RMSE OOF y umbrales calculados de nuevo sobre la combinación. La red se parece poco a los *boostings* (correlación 0.92–0.93, contra 0.95–0.98 entre *boostings*).
+- **Slide 15, resultado:** **LB 0.43501**, la mejor submission del equipo, +0.0085 sobre el mejor modelo solo (LightGBM, 0.42647). RMSE OOF 1.0372 y QWK OOF 0.4530. Pesos: red v3 41 %, CatBoost 23 %, XGBoost v2 19 %, LightGBM 17 %. Si preguntan por los umbrales: se compararon tres criterios, empataron en validación y quedó el de distribución.
+- **Material:** README (detalle del Random Forest), informe, secciones 2, 10 y 11, y `04_ensamble.ipynb`.
 
-### 3. Pia: los boostings (5')
+### Pia: los boostings (slides 9 y 10), la comparación y las limitaciones (slides 16 y 17)
 
-- **LightGBM:** la versión que queda es la v1 (QWK OOF 0.4435, LB **0.42647**, el mejor LB individual del equipo). Probó una v2 con más semillas y más regularización que mejoró en validación cruzada (QWK OOF 0.4490) pero cayó en Kaggle (0.41232), y por eso se descartó (su notebook se sacó del repo). Su análisis de esa comparación muestra que las dos versiones predecían casi lo mismo (correlación 0.99) y que la diferencia venía de los **umbrales**, en particular del corte entre las clases 1 y 2, y era menor que el ruido del LB (±0.018).
-- **XGBoost:** la v1 con los hiperparámetros de la plantilla (QWK OOF 0.4343, LB 0.41258) y el ajuste de hiperparámetros del issue #1: RMSE OOF 1.0482 → **1.0442** y QWK OOF 0.4343 → **0.4410**.
-- **Material:** informe, secciones 5 y 8, y `03_xgb_tuning.ipynb`.
+- **Slide 9, LightGBM:** la v1 es la oficial (QWK OOF 0.4435, LB **0.42647**, el mejor LB individual del equipo). Una v2 con más semillas y más regularización mejoró en validación (0.4490) pero cayó en Kaggle (0.41232): las dos predecían casi lo mismo y la diferencia venía de un umbral. Por eso quedó la v1.
+- **Slide 10, XGBoost:** el ajuste de hiperparámetros (issue #1) bajó el RMSE OOF de 1.0482 a **1.0442**, subió el QWK OOF de 0.4343 a **0.4410** y el LB de 0.41258 a **0.41813**.
+- **Slide 16, comparación:** cada modelo con su QWK de validación y su score en Kaggle. Todos pierden algo al pasar a Kaggle, y los modelos finales quedan en un rango chico. Con un clic aparece el ensamble final, arriba en las dos medidas.
+- **Slide 17, limitaciones:** el ruido del LB (±0.018), el QWK OOF algo optimista (umbrales y *early stopping* se ajustan con los mismos folds) y la clase 0, que ningún modelo distingue.
+- **Material:** informe, secciones 5, 8, 12 y 13, y `03_xgb_tuning.ipynb`.
 
-### 4. Cande: CatBoost y red neuronal (5')
+### Cande: CatBoost y red neuronal (slides 11 a 13) y las conclusiones (slide 18)
 
-- **CatBoost:** codifica las categóricas de forma nativa, sin fuga de información. Es el **mejor QWK OOF individual (0.4468)**, con LB **0.41816**. La v2, que suma la descripción como texto, no mejora: el texto queda primero en importancia pero no aporta información nueva, porque el `01` ya la resume.
-- **Red neuronal:** es el único modelo que no es de árboles, y por eso aporta errores distintos al ensamble. Recorrido:
-  - **v1:** sobreajustaba (mejor época entre la 1 y la 4).
-  - **v2:** con más regularización corrigió el sobreajuste.
-  - **v3:** promedia 8 semillas y logra el **mejor RMSE OOF de la red (1.0437)**, con QWK OOF 0.4432 y LB 0.40993. Es la versión que va al ensamble (issue #2).
-- **Material:** informe, secciones 6 y 7, y `03_nn_v3.ipynb`.
-
-### 5. Kevin: el ensamble (2')
-
-- **Qué combina:** la versión oficial de cada modelo final: LightGBM v1, CatBoost v1, XGBoost v2 y la red v3.
-- **Cómo:** pesos que minimizan el RMSE OOF de las predicciones continuas, y umbrales calculados de nuevo sobre la combinación. Pesos: red v3 41 %, CatBoost 23 %, XGBoost v2 19 %, LightGBM 17 %. La red se lleva el mayor peso porque es la que menos se parece a los *boostings* (correlación 0.92–0.93, contra 0.95–0.98 entre *boostings*).
-- **Resultado:** RMSE OOF **1.0372** (el mejor modelo solo, 1.0431), QWK validado por fold 0.4500 y **LB 0.43501**, el mejor del equipo: +0.0085 sobre la v1 del ensamble (0.42654) y sobre el mejor modelo individual (LightGBM, 0.42647).
-- **Umbrales:** se compararon tres criterios (optimizados, por distribución y la mezcla). Empatan en validación; quedó el de distribución, que dio el mejor LB y no depende del corte inestable entre las clases 1 y 2.
-- **Material:** informe, sección 11, y `04_ensamble.ipynb`.
-
-### 6. Santi: el cierre (1')
-
-- **Conclusiones:**
-  1. El paso de predicción continua a clase (los umbrales) es la parte más frágil.
-  2. El techo lo marcan las features más que el algoritmo: los modelos finales quedan todos en un rango chico.
-  3. Combinar modelos es lo que más suma.
-- **Limitaciones:** el ruido del LB (±0.018) y el optimismo del QWK OOF.
-- **Material:** informe, secciones 12 a 14.
+- **Slide 11, CatBoost:** codifica las categóricas de forma nativa, sin fuga de información. Es el **mejor QWK OOF individual (0.4468)**, con LB **0.41816**. La v2, con la descripción como texto, no mejoró: el `01` ya resume la descripción. Se quedó la v1.
+- **Slide 12, red neuronal:** perceptrón multicapa en PyTorch, el único modelo sin árboles. Categóricas por embeddings, numéricas con QuantileTransformer, dos capas ocultas (256 y 128).
+- **Slide 13, versiones:** la v1 sobreajustaba (mejor época entre la 1 y la 4); la v2 regularizó; la v3 promedia 8 semillas y logra el mejor RMSE OOF de la red (**1.0437**), con QWK OOF 0.4432 y LB 0.40993. Es la que va al ensamble.
+- **Slide 18, conclusiones:** (1) los umbrales son la parte más frágil; (2) el techo lo marcan las features, no el algoritmo; (3) combinar es lo que más suma, y lo que más aporta es el modelo más distinto, la red.
+- **Material:** informe, secciones 6, 7 y 14, y `03_nn_v3.ipynb`.
 
 ## Pendiente
 
 - [x] Kevin termina el ensamble final (issues #3 y #5) y se actualizan los números de su bloque.
 - [x] Pia pasa el XGBoost ajustado al notebook oficial (issue #1) y se actualizan los números de su bloque.
-- [ ] Se arma la presentación y se asignan **slides específicas** a cada integrante en este documento.
+- [x] Se arma la presentación y se asignan **slides específicas** a cada integrante.
+- [ ] Cada uno repasa sus slides y sus notas, y avisa si quiere cambiar algo.
 - [ ] Confirmar la duración del oral y ajustar los tiempos.

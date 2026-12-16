@@ -1,0 +1,82 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-16T00:14:30Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "PetFinder: presentación del oral",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "recorrido",
+    "problema",
+    "desafios",
+    "marco",
+    "logreg",
+    "prepro",
+    "rf",
+    "lgbm",
+    "xgb",
+    "catboost",
+    "red",
+    "red-versiones",
+    "ensamble",
+    "ensamble-resultados",
+    "comparativa",
+    "limitaciones",
+    "conclusiones",
+    "gracias"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Santi: el problema, la métrica, la validación y el baseline de regresión logística",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Kevin: el preprocesamiento que usa todo el equipo y el baseline Random Forest",
+      "start": "prepro"
+    },
+    "s3": {
+      "description": "Pia: LightGBM y XGBoost",
+      "start": "lgbm"
+    },
+    "s4": {
+      "description": "Cande: CatBoost y red neuronal",
+      "start": "catboost"
+    },
+    "s5": {
+      "description": "Kevin: el ensamble final",
+      "start": "ensamble"
+    },
+    "s6": {
+      "description": "Pia: comparación de todos los modelos y limitaciones",
+      "start": "comparativa"
+    },
+    "s7": {
+      "description": "Cande: conclusiones y cierre",
+      "start": "conclusiones"
+    }
+  },
+  "faces": {
+    "fredoka": {
+      "family": "Fredoka",
+      "href": "https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap"
+    },
+    "nunito-sans": {
+      "family": "Nunito Sans",
+      "href": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&display=swap"
+    }
+  },
+  "designSystems": []
+}

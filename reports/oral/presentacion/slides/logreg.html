@@ -1,0 +1,21 @@
+<section id="logreg" class="menta" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">01 · Baseline</p>
+<h2 class="a" style="--i:1;">Regresión logística: el piso a superar</h2>
+<div class="fila" style="gap:96px; margin-top:56px; align-items:flex-start;">
+<div class="col" style="width:620px;">
+<p class="mono tenue a" style="--i:2;">QWK OOF</p>
+<p class="grande c-bosque a" style="--i:2; margin-top:8px;">0.4248</p>
+<p class="mono tenue a" style="--i:3; margin-top:48px;">LB Kaggle (privado)</p>
+<p class="medio a" style="--i:3; margin-top:8px; color:#6E4800;">0.39848</p>
+</div>
+<div class="col" style="flex:1;">
+<div class="fila a" style="--i:3; gap:28px; align-items:center; border-top:2px solid #183D2E; padding:20px 0;"><p class="pill pill-bosque">1</p><p class="chico">One-hot de las categóricas y numéricas estandarizadas</p></div>
+<div class="fila a" style="--i:4; gap:28px; align-items:center; border-top:2px solid #9DC4B5; padding:20px 0;"><p class="pill pill-bosque">2</p><p class="chico">Probabilidad de cada clase, de 0 a 4</p></div>
+<div class="fila a" style="--i:5; gap:28px; align-items:center; border-top:2px solid #9DC4B5; padding:20px 0;"><p class="pill pill-bosque">3</p><p class="chico">Valor esperado Σ pₖ·k: un número continuo</p></div>
+<div class="fila a" style="--i:6; gap:28px; align-items:center; border-top:2px solid #9DC4B5; border-bottom:2px solid #9DC4B5; padding:20px 0;"><p class="pill pill-sol">4</p><p class="chico">Los mismos umbrales que los modelos finales</p></div>
+<p class="n44 c-bosque a" style="--i:7; margin-top:40px;">Cualquier modelo final tiene que superarlo.</p>
+</div>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>06</p></div>
+<aside>Santi: su baseline. Regresión logística multinomial con la misma plantilla que los modelos finales: devuelve el valor esperado de la clase y le aplica los mismos umbrales, así el QWK se mide igual. QWK OOF 0.4248 y LB 0.39848: marca el piso. La regla del equipo fue no arrancar los modelos finales hasta tener los baselines anotados.</aside>
+</section>
