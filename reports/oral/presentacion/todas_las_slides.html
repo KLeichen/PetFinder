@@ -228,7 +228,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="col" style="flex:1; gap:20px;">
 <p class="chico a" style="--i:3;"><b class="c-bosque">Agrupados por rescatista:</b> uno mismo nunca está en train y en validación a la vez, igual que entre train y test.</p>
 <p class="chico a" style="--i:4;"><b class="c-bosque">Fijos para todos:</b> se generan una sola vez en el 00 y todos los modelos los usan, así los resultados se comparan.</p>
-<p class="chico a" style="--i:5;"><b class="c-bosque">Regresión + umbrales:</b> cada modelo predice un número continuo, y 4 cortes lo convierten en clase.</p>
+<p class="chico a" style="--i:5;"><b class="c-bosque">Regresión + umbrales:</b> cada modelo predice un número continuo, y 4 cortes lo convierten en clase. Un optimizador (Nelder-Mead) elige los cortes de cada modelo.</p>
 </div>
 </div>
 <div class="a" style="--i:6; position:relative; height:96px; margin-top:44px;">
@@ -252,7 +252,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="mono c-sol-t" style="width:8.5%; text-align:right; font-weight:700;">2.85</p>
 </div>
 <div class="pie"><p>Cortes de ejemplo: los optimizados del ensamble</p><p>05</p></div>
-<aside>Santi: el marco común. Los folds se arman agrupando por rescatista, así uno mismo nunca queda en train y en validación a la vez, como pasa entre train y test. Se generan una sola vez en el 00 y todos los modelos los usan: por eso se pueden comparar. Abajo, la barra degradada es la predicción continua de un modelo. CLIC: aparecen los cuatro umbrales que maximizan el QWK y la barra queda dividida en clases. Por ejemplo, todo lo que cae entre 0.53 y 2.11 es clase 1.</aside>
+<aside>Santi: el marco común. Los folds se arman agrupando por rescatista, así uno mismo nunca queda en train y en validación a la vez, como pasa entre train y test. Se generan una sola vez en el 00 y todos los modelos los usan: por eso se pueden comparar. Abajo, la barra degradada es la predicción continua de un modelo. CLIC: aparecen los cuatro umbrales y la barra queda dividida en clases. Por ejemplo, todo lo que cae entre 0.53 y 2.11 es clase 1. Los cortes los elige un optimizador, Nelder-Mead: arranca en 0.5, 1.5, 2.5 y 3.5 y los va moviendo hasta que el QWK OOF no mejora más. Se corre por separado para cada modelo, así que cada uno tiene sus propios umbrales; los de la barra son los del ensamble.</aside>
 </section>
 
 <section id="logreg" class="menta" lang="es" data-transition="fade">
@@ -269,12 +269,12 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="fila a" style="--i:3; gap:28px; align-items:center; border-top:2px solid #183D2E; padding:20px 0;"><p class="pill pill-bosque">1</p><p class="chico">One-hot de las categóricas y numéricas estandarizadas</p></div>
 <div class="fila a" style="--i:4; gap:28px; align-items:center; border-top:2px solid #9DC4B5; padding:20px 0;"><p class="pill pill-bosque">2</p><p class="chico">Probabilidad de cada clase, de 0 a 4</p></div>
 <div class="fila a" style="--i:5; gap:28px; align-items:center; border-top:2px solid #9DC4B5; padding:20px 0;"><p class="pill pill-bosque">3</p><p class="chico">Valor esperado Σ pₖ·k: un número continuo</p></div>
-<div class="fila a" style="--i:6; gap:28px; align-items:center; border-top:2px solid #9DC4B5; border-bottom:2px solid #9DC4B5; padding:20px 0;"><p class="pill pill-sol">4</p><p class="chico">Los mismos umbrales que los modelos finales</p></div>
+<div class="fila a" style="--i:6; gap:28px; align-items:center; border-top:2px solid #9DC4B5; border-bottom:2px solid #9DC4B5; padding:20px 0;"><p class="pill pill-sol">4</p><p class="chico">Sus propios umbrales, elegidos con Nelder-Mead</p></div>
 <p class="n44 c-bosque a" style="--i:7; margin-top:40px;">Cualquier modelo final tiene que superarlo.</p>
 </div>
 </div>
 <div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>06</p></div>
-<aside>Santi: su baseline. Regresión logística multinomial con la misma plantilla que los modelos finales: devuelve el valor esperado de la clase y le aplica los mismos umbrales, así el QWK se mide igual. QWK OOF 0.4248 y LB 0.39848: marca el piso. La regla del equipo fue no arrancar los modelos finales hasta tener los baselines anotados.</aside>
+<aside>Santi: su baseline. Regresión logística multinomial con la misma plantilla que los modelos finales: devuelve el valor esperado de la clase y sus umbrales se eligen con el mismo optimizador que el resto (0.48 · 2.01 · 2.43 · 3.07), así el QWK se mide igual. QWK OOF 0.4248 y LB 0.39848: marca el piso. Sirve de piso para medir cuánto suman los modelos más complejos.</aside>
 </section>
 
 <section id="prepro" class="oscuro" lang="es" data-transition="fade">

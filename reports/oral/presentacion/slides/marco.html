@@ -13,7 +13,7 @@
 <div class="col" style="flex:1; gap:20px;">
 <p class="chico a" style="--i:3;"><b class="c-bosque">Agrupados por rescatista:</b> uno mismo nunca está en train y en validación a la vez, igual que entre train y test.</p>
 <p class="chico a" style="--i:4;"><b class="c-bosque">Fijos para todos:</b> se generan una sola vez en el 00 y todos los modelos los usan, así los resultados se comparan.</p>
-<p class="chico a" style="--i:5;"><b class="c-bosque">Regresión + umbrales:</b> cada modelo predice un número continuo, y 4 cortes lo convierten en clase.</p>
+<p class="chico a" style="--i:5;"><b class="c-bosque">Regresión + umbrales:</b> cada modelo predice un número continuo, y 4 cortes lo convierten en clase. Un optimizador (Nelder-Mead) elige los cortes de cada modelo.</p>
 </div>
 </div>
 <div class="a" style="--i:6; position:relative; height:96px; margin-top:44px;">
@@ -37,5 +37,5 @@
 <p class="mono c-sol-t" style="width:8.5%; text-align:right; font-weight:700;">2.85</p>
 </div>
 <div class="pie"><p>Cortes de ejemplo: los optimizados del ensamble</p><p>05</p></div>
-<aside>Santi: el marco común. Los folds se arman agrupando por rescatista, así uno mismo nunca queda en train y en validación a la vez, como pasa entre train y test. Se generan una sola vez en el 00 y todos los modelos los usan: por eso se pueden comparar. Abajo, la barra degradada es la predicción continua de un modelo. CLIC: aparecen los cuatro umbrales que maximizan el QWK y la barra queda dividida en clases. Por ejemplo, todo lo que cae entre 0.53 y 2.11 es clase 1.</aside>
+<aside>Santi: el marco común. Los folds se arman agrupando por rescatista, así uno mismo nunca queda en train y en validación a la vez, como pasa entre train y test. Se generan una sola vez en el 00 y todos los modelos los usan: por eso se pueden comparar. Abajo, la barra degradada es la predicción continua de un modelo. CLIC: aparecen los cuatro umbrales y la barra queda dividida en clases. Por ejemplo, todo lo que cae entre 0.53 y 2.11 es clase 1. Los cortes los elige un optimizador, Nelder-Mead: arranca en 0.5, 1.5, 2.5 y 3.5 y los va moviendo hasta que el QWK OOF no mejora más. Se corre por separado para cada modelo, así que cada uno tiene sus propios umbrales; los de la barra son los del ensamble.</aside>
 </section>
