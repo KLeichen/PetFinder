@@ -18,7 +18,7 @@ Versión oficial de cada notebook, en orden de ejecución. La copia de GitHub in
 | 00 · Preprocesamiento base | [00_preprocesamiento.ipynb](00_preprocesamiento.ipynb) | [candelariaperles/00-pre-procesamiento](https://www.kaggle.com/code/candelariaperles/00-pre-procesamiento) |
 | 01 · Preprocesamiento avanzado | [01_preprocesamiento.ipynb](01_preprocesamiento.ipynb) | [kevinleichen/01-pre-procesamiento](https://www.kaggle.com/code/kevinleichen/01-pre-procesamiento) |
 | 02 · Random Forest (baseline) | [02_rf.ipynb](02_rf.ipynb) | [kevinleichen/02-randomforest](https://www.kaggle.com/code/kevinleichen/02-randomforest) |
-| 02 · Regresión logística (baseline) | [02_logreg.ipynb](02_logreg.ipynb) | — |
+| 02 · Regresión logística (baseline) | [02_logreg.ipynb](02_logreg.ipynb) | [santiagociordia/02-logreg](https://www.kaggle.com/code/santiagociordia/02-logreg) |
 | 03 · LightGBM v1 | [03_lgbm.ipynb](03_lgbm.ipynb) | [marapaandreuccetti/03-lightgbm](https://www.kaggle.com/code/marapaandreuccetti/03-lightgbm) |
 | 03 · CatBoost v1 | [03_catboost.ipynb](03_catboost.ipynb) | [candelariaperles/03-catboost](https://www.kaggle.com/code/candelariaperles/03-catboost) |
 | 03 · XGBoost v2 | [03_xgb_tuning.ipynb](03_xgb_tuning.ipynb) | [marapaandreuccetti/xgboost-ajuste-de-hiperpar-metros](https://www.kaggle.com/code/marapaandreuccetti/xgboost-ajuste-de-hiperpar-metros) |
