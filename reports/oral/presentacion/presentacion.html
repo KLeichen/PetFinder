@@ -18,6 +18,34 @@ aside { display: none !important; }
   font: 18px/1.45 'Nunito Sans', sans-serif; padding: 14px 22px; display: none; z-index: 50; border-top: 3px solid #F2B63D; }
 #notas.ver { display: block; }
 #notas b { color: #F2B63D; font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+
+#controles { position: fixed; right: 18px; bottom: 16px; display: flex; align-items: center; gap: 6px; z-index: 60;
+  background: rgba(13,31,23,.78); border: 1px solid rgba(242,182,61,.35); border-radius: 999px; padding: 6px 8px;
+  font: 15px 'JetBrains Mono', monospace; color: #F5F0E6; transition: opacity .4s, bottom .2s; }
+#controles.oculto { opacity: 0; pointer-events: none; }
+#controles button { all: unset; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 20px; color: #F5F0E6; }
+#controles button:hover { background: rgba(242,182,61,.22); color: #F2B63D; }
+#controles button:disabled { opacity: .3; cursor: default; background: none; color: #F5F0E6; }
+#contador { min-width: 64px; text-align: center; color: rgba(245,240,230,.8); }
+#indice { position: fixed; inset: 0; z-index: 70; background: rgba(13,31,23,.96); overflow: auto; display: none; padding: 28px 36px 40px; }
+#indice.ver { display: block; }
+#indice header { display: flex; justify-content: space-between; align-items: center; color: #F5F0E6; margin-bottom: 22px;
+  font: 600 26px 'Fredoka', sans-serif; }
+#indice header button { all: unset; cursor: pointer; font: 15px 'JetBrains Mono', monospace; color: #F2B63D; padding: 8px 14px;
+  border: 1px solid rgba(242,182,61,.5); border-radius: 999px; }
+#grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(269px, 1fr)); gap: 22px; }
+.ficha { cursor: pointer; color: #B9CFC4; font: 14px/1.35 'Nunito Sans', sans-serif; }
+.mini { position: relative; width: 269px; height: 151px; overflow: hidden; border-radius: 8px; outline: 2px solid transparent;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: outline-color .15s, transform .15s; }
+.ficha:hover .mini { outline-color: rgba(242,182,61,.6); transform: translateY(-2px); }
+.ficha.actual .mini { outline: 3px solid #F2B63D; }
+.ficha .num { color: #F2B63D; font-family: 'JetBrains Mono', monospace; margin-right: 6px; }
+.ficha p { margin-top: 8px; font-size: 14px; line-height: 1.35; }
+.mini > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box;
+  transform: scale(.1401); transform-origin: 0 0; pointer-events: none; }
+.mini * { animation: none !important; transition: none !important; }
+.mini .fragment { opacity: 1 !important; transform: none !important; }
 #ayuda { position: fixed; right: 14px; top: 10px; color: rgba(245,240,230,.55); font: 13px 'JetBrains Mono', monospace; z-index: 40; transition: opacity 1s; }
 
 /* PetFinder · oral
@@ -136,7 +164,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 .fragment.visible { opacity: 1; transform: none; }
 </style>
 </head><body>
-<div id="ayuda">→ / clic: avanzar · ← / clic derecho: volver · F: pantalla completa · N: notas</div>
+<div id="ayuda">→ / clic: avanzar · ← / clic derecho: volver · I: índice · F: pantalla completa · N: notas</div>
 <div id="escenario">
 <section id="cover" class="oscuro" lang="es" data-transition="fade" style="padding:128px">
 <div class="fila" style="gap:76px; height:824px; align-items:center;">
@@ -593,6 +621,16 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 
 </div>
 <div id="notas"></div>
+<div id="controles">
+  <button id="b-atras" title="Anterior (←)" aria-label="Anterior">&#8249;</button>
+  <span id="contador"></span>
+  <button id="b-adelante" title="Siguiente (→)" aria-label="Siguiente">&#8250;</button>
+  <button id="b-indice" title="Índice (I)" aria-label="Índice de slides">&#9783;</button>
+</div>
+<div id="indice">
+  <header><span>Todas las slides</span><button id="b-cerrar">Cerrar · Esc</button></header>
+  <div id="grilla"></div>
+</div>
 <script>
 const secciones = [...document.querySelectorAll('#escenario > section')];
 const esc = document.getElementById('escenario');
@@ -625,31 +663,80 @@ function mostrar(i, pasosVisibles) {
   const a = secciones[n].querySelector('aside');
   notas.innerHTML = `<b>${n + 1} / ${secciones.length}</b> ` + (a ? a.innerHTML : '');
   history.replaceState(null, '', '#' + (n + 1));
+  if (typeof actualizarControles === 'function') actualizarControles();
 }
 
 function adelante() {
-  if (paso < pasos[n].length) { pasos[n][paso].forEach(f => f.classList.add('visible')); paso++; }
+  if (paso < pasos[n].length) { pasos[n][paso].forEach(f => f.classList.add('visible')); paso++; actualizarControles(); }
   else if (n < secciones.length - 1) mostrar(n + 1);
 }
 function atras() {
-  if (paso > 0) { paso--; pasos[n][paso].forEach(f => f.classList.remove('visible')); }
+  if (paso > 0) { paso--; pasos[n][paso].forEach(f => f.classList.remove('visible')); actualizarControles(); }
   else if (n > 0) mostrar(n - 1, 'todos');
 }
 
 addEventListener('keydown', e => {
   const k = e.key;
+  if (indice.classList.contains('ver')) { if (k === 'Escape' || k === 'i' || k === 'I') cerrarIndice(); return; }
+  if (k === 'i' || k === 'I') { abrirIndice(); return; }
   if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); adelante(); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); atras(); }
   else if (k === 'Home') mostrar(0);
   else if (k === 'End') mostrar(secciones.length - 1);
   else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
-  else if (k === 'n' || k === 'N') notas.classList.toggle('ver');
+  else if (k === 'n' || k === 'N') { notas.classList.toggle('ver'); actualizarControles(); }
 });
-addEventListener('click', e => { if (!notas.contains(e.target)) adelante(); });
-addEventListener('contextmenu', e => { e.preventDefault(); atras(); });
+addEventListener('click', e => { if (!e.target.closest('#notas, #controles, #indice')) adelante(); });
+addEventListener('contextmenu', e => { if (e.target.closest('#controles, #indice')) return; e.preventDefault(); atras(); });
+
+// Controles: flechas, contador e índice. Se esconden si el mouse no se mueve.
+const ctrl = document.getElementById('controles');
+const indice = document.getElementById('indice');
+const grilla = document.getElementById('grilla');
+document.getElementById('b-atras').onclick = atras;
+document.getElementById('b-adelante').onclick = adelante;
+document.getElementById('b-indice').onclick = abrirIndice;
+document.getElementById('b-cerrar').onclick = cerrarIndice;
+let quieto;
+function despertar() {
+  ctrl.classList.remove('oculto'); clearTimeout(quieto);
+  quieto = setTimeout(() => { if (!ctrl.matches(':hover')) ctrl.classList.add('oculto'); }, 2500);
+}
+addEventListener('mousemove', despertar);
+function actualizarControles() {
+  document.getElementById('contador').textContent = `${n + 1} / ${secciones.length}`;
+  document.getElementById('b-atras').disabled = n === 0 && paso === 0;
+  document.getElementById('b-adelante').disabled = n === secciones.length - 1 && paso === pasos[n].length;
+  ctrl.style.bottom = notas.classList.contains('ver') ? (notas.offsetHeight + 12) + 'px' : '16px';
+}
+
+function armarIndice() {
+  if (grilla.childElementCount) return;
+  secciones.forEach((s, j) => {
+    const ficha = document.createElement('div'); ficha.className = 'ficha';
+    const mini = document.createElement('div'); mini.className = 'mini';
+    const copia = s.cloneNode(true); copia.classList.remove('actual'); copia.removeAttribute('id');
+    copia.querySelectorAll('aside, [id]').forEach(x => x.tagName === 'ASIDE' ? x.remove() : x.removeAttribute('id'));
+    mini.appendChild(copia);
+    const t = s.querySelector('h1, h2');
+    const p = document.createElement('p');
+    p.innerHTML = `<span class="num">${j + 1}</span>` + (t ? t.textContent.trim() : '');
+    ficha.append(mini, p);
+    ficha.onclick = () => { cerrarIndice(); mostrar(j); };
+    grilla.appendChild(ficha);
+  });
+}
+function abrirIndice() {
+  armarIndice();
+  [...grilla.children].forEach((f, j) => f.classList.toggle('actual', j === n));
+  indice.classList.add('ver');
+  grilla.children[n].scrollIntoView({ block: 'center' });
+}
+function cerrarIndice() { indice.classList.remove('ver'); }
 addEventListener('resize', escalar);
 
 escalar();
+despertar();
 mostrar((parseInt(location.hash.slice(1)) || 1) - 1);
 setTimeout(() => document.getElementById('ayuda').style.opacity = 0, 4000);
 </script>
