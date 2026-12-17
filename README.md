@@ -9,6 +9,26 @@ Competencia: [PetFinder.my Adoption Prediction](https://www.kaggle.com/c/petfind
 
 ---
 
+## Links a los notebooks
+
+Versión oficial de cada notebook, en orden de ejecución. La copia de GitHub incluye las salidas de la corrida.
+
+| Notebook | GitHub | Kaggle |
+|---|---|---|
+| 00 · Preprocesamiento base | [00_preprocesamiento.ipynb](00_preprocesamiento.ipynb) | [candelariaperles/00-pre-procesamiento](https://www.kaggle.com/code/candelariaperles/00-pre-procesamiento) |
+| 01 · Preprocesamiento avanzado | [01_preprocesamiento.ipynb](01_preprocesamiento.ipynb) | [kevinleichen/01-pre-procesamiento](https://www.kaggle.com/code/kevinleichen/01-pre-procesamiento) |
+| 02 · Random Forest (baseline) | [02_rf.ipynb](02_rf.ipynb) | [kevinleichen/02-randomforest](https://www.kaggle.com/code/kevinleichen/02-randomforest) |
+| 02 · Regresión logística (baseline) | [02_logreg.ipynb](02_logreg.ipynb) | — |
+| 03 · LightGBM v1 | [03_lgbm.ipynb](03_lgbm.ipynb) | [marapaandreuccetti/03-lightgbm](https://www.kaggle.com/code/marapaandreuccetti/03-lightgbm) |
+| 03 · CatBoost v1 | [03_catboost.ipynb](03_catboost.ipynb) | [candelariaperles/03-catboost](https://www.kaggle.com/code/candelariaperles/03-catboost) |
+| 03 · XGBoost v2 | [03_xgb_tuning.ipynb](03_xgb_tuning.ipynb) | [marapaandreuccetti/xgboost-ajuste-de-hiperpar-metros](https://www.kaggle.com/code/marapaandreuccetti/xgboost-ajuste-de-hiperpar-metros) |
+| 03 · Red neuronal v3 | [03_nn_v3.ipynb](03_nn_v3.ipynb) | [candelariaperles/red-neuronal-v3](https://www.kaggle.com/code/candelariaperles/red-neuronal-v3) |
+| 04 · Ensamble final | [04_ensamble.ipynb](04_ensamble.ipynb) | [kevinleichen/04-ensamble](https://www.kaggle.com/code/kevinleichen/04-ensamble) |
+
+Versiones anteriores o descartadas: [03_xgb.ipynb](03_xgb.ipynb) (XGBoost v1), [03_catboost_v2.ipynb](03_catboost_v2.ipynb), [03_nn.ipynb](03_nn.ipynb) (red v1) y [03_nn_v2.ipynb](03_nn_v2.ipynb).
+
+---
+
 ## Fases del trabajo
 
 | Fase | Notebooks | Qué se hace | Modelos | Para qué sirve |
