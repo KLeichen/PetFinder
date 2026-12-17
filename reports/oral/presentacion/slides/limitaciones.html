@@ -8,6 +8,6 @@
 <div class="col linea-c a" style="--i:4;"><p class="grande c-bosque">2,7 %</p><h3 style="margin-top:24px;">La clase 0</h3><p class="chico" style="margin-top:8px;">Adopciones del mismo día: <b class="c-bosque">2,7 %</b> de las mascotas. Ningún modelo las distingue: es un límite real.</p><p class="chico c-bosque" style="margin-top:16px;"><b>Por qué:</b> el primer umbral queda siempre debajo de 0.5, así que van a la clase 1.</p><p class="chico" style="margin-top:12px;">Confundir 0 con 1 es un error de distancia 1: al QWK le cuesta poco.</p></div>
 </div>
 <div class="espacio"></div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>20</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>21</p></div>
 <aside>Pia: tres limitaciones. 1) El ruido del score de Kaggle, ±0.018: con un bootstrap por rescatista sobre las predicciones OOF (1.000 tests simulados del tamaño del de Kaggle, sorteando rescatistas completos con reposición) el mismo modelo varía ±0.018 solo según qué mascotas le tocan. Por eso decidimos con la validación cruzada. 2) El QWK de validación es algo optimista: umbrales y early stopping se ajustan con los mismos folds que se evalúan; en LightGBM infla unas 4 a 5 milésimas. Afecta a todos por igual, así que la comparación es justa. 3) La clase 0: 2,7 %, ningún modelo la predice porque el primer umbral queda debajo de 0.5. Cuesta poco al QWK, pero ningún modelo sirve para identificar las adopciones del mismo día. Pase: Cande cierra con las conclusiones.</aside>
 </section>

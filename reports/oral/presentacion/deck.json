@@ -21,6 +21,7 @@
     "marco",
     "logreg",
     "prepro",
+    "features-top",
     "rf",
     "gb",
     "lgbm-arbol",

@@ -22,6 +22,6 @@
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">2 · Rango chico:</b> los finales, entre 0.441 y 0.447 en validación, unas 2 centésimas arriba de los baselines.</p>
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">3 · El orden cambia:</b> CatBoost es el mejor en validación y LightGBM en Kaggle.</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>19</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>20</p></div>
 <aside>Pia: cada fila es un modelo con dos puntos: el QWK de validación (OOF, verde oscuro) y el score en Kaggle (ocre), sobre el test privado de unas 4.000 mascotas que ningún modelo vio. A la derecha, cuánto cae cada uno. Tres lecturas: 1) todos pierden al pasar a Kaggle, entre 0.017 y 0.033: parte es porque el OOF es algo optimista (slide siguiente) y el resto es ruido del test. 2) Los modelos finales quedan en un rango chico, 0.441 a 0.447, unas 2 centésimas arriba de los baselines. 3) El orden cambia según dónde se mida: CatBoost es el mejor en validación y LightGBM en Kaggle; con diferencias tan chicas depende de qué mascotas tocaron. (Clic) El ensamble final queda arriba en las dos: 0.4530 en validación y 0.43501 en Kaggle, casi una centésima más que el mejor modelo solo, y es el que menos cae junto con LightGBM.</aside>
 </section>

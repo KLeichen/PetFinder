@@ -39,6 +39,6 @@
 <p class="pill pill-bosque">λ = 5</p>
 <p class="pill pill-sol">3 semillas por fold</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>12</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>13</p></div>
 <aside>Pia: XGBoost crece los árboles por niveles: divide todos los nodos de un nivel antes de pasar al siguiente, hasta una profundidad máxima; con 7, hasta 128 hojas. Además frena cuánto corrige cada hoja con la penalización λ: el promedio de los errores se achica más cuanto menos mascotas tiene la hoja (con λ = 5, una hoja de 10 corrige 10/15, una de 100 corrige 100/105). Sirve para evitar el sobreajuste. Cómo entrena: misma lógica que LightGBM; cambia que sortea el 40 % de las features, crece por niveles hasta profundidad 7, pide al menos 10 mascotas por hoja, λ = 5, y en cada fold promedia 3 modelos con semillas distintas.</aside>
 </section>

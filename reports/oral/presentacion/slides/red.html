@@ -12,6 +12,6 @@
 </svg>
 <div class="espacio"></div>
 <p class="mono c-bosque a" style="--i:26; margin-bottom:-16px;"><b>Hiperparámetros:</b> dropout = 0.5 · learning_rate = 3e-4 · weight_decay = 1e-2 · batch = 512 · early stopping = 12</p>
-<div class="pie"><p>Esquema con valores de ejemplo. Punteadas: neuronas que el dropout apaga al entrenar</p><p>15</p></div>
+<div class="pie"><p>Esquema con valores de ejemplo. Punteadas: neuronas que el dropout apaga al entrenar</p><p>16</p></div>
 <aside>Cande: un perceptrón multicapa en PyTorch, el único modelo sin árboles. Las categóricas entran por embeddings, un vector aprendido por categoría, y las numéricas con QuantileTransformer, más un indicador por cada columna con faltantes; todo ajustado solo con el train de cada fold. Se juntan en una sola lista por mascota. Pasa por dos capas, de 256 y 128 neuronas, y sale un número: la velocidad de adopción predicha. Las neuronas punteadas son las que el dropout apaga: la mitad, al azar, en cada paso del entrenamiento, para que la red no memorice; al predecir se usan todas. Es un esquema con valores de ejemplo. Pérdida MSE, AdamW y early stopping. En datos tabulares suele rendir algo menos que los boostings, pero sus errores son distintos, y eso es lo que más ayuda al ensamble.</aside>
 </section>

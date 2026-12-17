@@ -343,6 +343,29 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>07</p></div>
 <aside>Kevin: el preprocesamiento son dos notebooks encadenados. El 00 arma las 171 features base (tabulares, agregados por rescatista y raza, texto, sentiment, metadata de Google Vision) y los folds. El 01 parte de esa salida y suma 112: calidad de imagen, embeddings de la foto (EfficientNet-B0) y de la descripción (transformer multilingüe), publicaciones casi duplicadas y features relativas. En total 283 features que usan todos. La primera versión del 00 la armó Cande.</aside>
 </section>
+<section id="features-top" class="menta" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">02 · Los datos</p>
+<h2 class="a" style="--i:1;">Las features que más pesan</h2>
+<p class="mono tenue a" style="--i:2; margin-top:16px; font-size:26px;">Puesto entre las 283 según LightGBM · velocidad de adopción media (0 = mismo día · 4 = no adoptada)</p>
+<div style="display:grid; grid-template-columns:1fr 1fr; column-gap:64px; margin-top:32px;">
+<div class="col" style="gap:16px;">
+<div class="fila a" style="--i:3; gap:16px; align-items:center;"><p class="pill pill-bosque">00 · base</p></div>
+<div class="tarjeta fila a" style="--i:4; gap:28px; align-items:center; padding:18px 32px;"><p class="n44 c-sol-t" style="width:80px;">#3</p><div class="col"><p class="mono c-bosque" style="font-size:30px; font-weight:700;">Breed1</p><p style="font-size:26px; line-height:1.3;">La raza principal</p><p class="tenue" style="font-size:24px;">mestizos <b class="c-bosque">2.75</b> · con raza <b class="c-bosque">2.37</b></p></div></div>
+<div class="tarjeta fila a" style="--i:5; gap:28px; align-items:center; padding:18px 32px;"><p class="n44 c-sol-t" style="width:80px;">#4</p><div class="col"><p class="mono c-bosque" style="font-size:30px; font-weight:700;">age_vs_breed_mean</p><p style="font-size:26px; line-height:1.3;">Meses de diferencia con la edad promedio de su raza</p><p class="tenue" style="font-size:24px;">más jóvenes <b class="c-bosque">2.18</b> · más viejas <b class="c-bosque">2.95</b></p></div></div>
+<div class="tarjeta fila a" style="--i:6; gap:28px; align-items:center; padding:18px 32px;"><p class="n44 c-sol-t" style="width:80px;">#8</p><div class="col"><p class="mono c-bosque" style="font-size:30px; font-weight:700;">rescuer_count</p><p style="font-size:26px; line-height:1.3;">Cuántas publicaciones tiene el rescatista</p><p class="tenue" style="font-size:24px;">una sola <b class="c-bosque">2.77</b> · más de 10 <b class="c-bosque">2.40</b></p></div></div>
+</div>
+<div class="col" style="gap:16px;">
+<div class="fila a" style="--i:3; gap:16px; align-items:center;"><p class="pill pill-sol">01 · avanzadas</p></div>
+<div class="tarjeta fila a" style="--i:4; gap:28px; align-items:center; padding:18px 32px;"><p class="n44 c-sol-t" style="width:80px;">#1</p><div class="col"><p class="mono c-bosque" style="font-size:30px; font-weight:700;">age_pct_in_breed</p><p style="font-size:26px; line-height:1.3;">Qué tan joven es comparada con su raza (percentil)</p><p class="tenue" style="font-size:24px;">las más jóvenes <b class="c-bosque">2.13</b> · las más viejas <b class="c-bosque">3.00</b></p></div></div>
+<div class="tarjeta fila a" style="--i:5; gap:28px; align-items:center; padding:18px 32px;"><p class="n44 c-sol-t" style="width:80px;">#2</p><div class="col"><p class="mono c-bosque" style="font-size:30px; font-weight:700;">img_emb_4</p><p style="font-size:26px; line-height:1.3;">Una dirección del embedding de la foto</p><p class="tenue" style="font-size:24px;">de raza, foto limpia <b class="c-bosque">2.19</b> · mestizo, foto oscura <b class="c-bosque">2.81</b></p></div></div>
+<div class="tarjeta fila a" style="--i:6; gap:28px; align-items:center; padding:18px 32px;"><p class="n44 c-sol-t" style="width:80px;">#5</p><div class="col"><p class="mono c-bosque" style="font-size:30px; font-weight:700;">rescuer_imgq1_blur_mean</p><p style="font-size:26px; line-height:1.3;">Nitidez típica de las fotos del rescatista</p><p class="tenue" style="font-size:24px;">fondo liso <b class="c-bosque">2.34</b> · rejas, pasto, jaulas <b class="c-bosque">2.71</b></p></div></div>
+</div>
+</div>
+<div class="espacio"></div>
+<div class="fila a" style="--i:7; gap:20px; align-items:center;"><p class="pill pill-bosque">idea</p><p class="c-bosque" style="font-size:28px;">La edad importa, pero comparada con la raza: las dos edades relativas están en el top 4.</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>08</p></div>
+<aside>Kevin: qué features pesan más. La primera por lejos en todos los modelos es age_pct_in_breed, del 01: qué tan joven es la mascota comparada con las de su raza. Del 00, la raza y la diferencia de edad con el promedio de la raza. Del embedding de la foto, img_emb_4 separa perros de raza en fotos limpias (se adoptan rápido) de mestizos en fotos oscuras (lentos). La "nitidez" del rescatista en realidad mide cuántos bordes tiene la foto: los valores altos son fondos con rejas, jaulas o pasto, típicos de refugios. Los números son la velocidad de adopción media en train.</aside>
+</section>
 
 <section id="rf" class="claro" lang="es" data-transition="fade">
 <p class="ceja a" style="--i:0;">02 · Baseline</p>
@@ -360,7 +383,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="col linea-c a" style="--i:6;"><p class="medio c-bosque">0.4208</p><p class="chico" style="margin-top:8px;">QWK OOF oficial (con target encoding, que no aporta)</p></div>
 <div class="col linea-c a" style="--i:7;"><p class="medio c-bosque">0.39375</p><p class="chico" style="margin-top:8px;">LB Kaggle (privado)</p></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>08</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>09</p></div>
 <aside>Kevin: su baseline. Random Forest con 600 árboles. La ablación compara el mismo modelo con distintas features: solo las del 00 da 0.4069; sumando el 01 sube a 0.4213, +0.014 de QWK, y esas features se llevan el 52 % de la importancia. El target encoding de raza, estado y colores no aporta. LB 0.39375.</aside>
 </section>
 
@@ -390,7 +413,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="a" style="--i:9; border:2px solid #F2B63D; border-radius:24px; padding:16px 32px; text-align:center;">
 <p class="mono c-crema" style="font-size:30px;">predicción = promedio + <span class="c-sol">learning rate</span> · (árbol₁ + árbol₂ + … + árbolₙ)</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>09</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
 <aside>Pia: qué es el gradient boosting. En vez de un árbol grande, muchos árboles chicos en cadena, cada uno corrigiendo lo que los anteriores predicen mal; la predicción final es la suma. El árbol: divide con preguntas, elige el corte que más baja el error, cada hoja devuelve el promedio. Los 6 pasos: promedio (≈2,5), residuo, árbol sobre los residuos, se suma achicado por el learning rate, se repite, y early stopping. Lo que cambia entre LightGBM y XGBoost: cómo crece cada árbol y los parámetros.</aside>
 </section>
 
@@ -433,7 +456,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="chico c-bosque" style="margin-top:20px; font-weight:700;">Al final: predicción continua → clase, con los 4 umbrales que maximizan el QWK</p>
 </div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>11</p></div>
 <aside>Pia: LightGBM crece los árboles por hojas: en cada paso divide solo la hoja que más reduce el error (en el dibujo, primero la raíz, después A y después A1; B y A2 ganan poco y no se dividen). Por eso se limita con num_leaves. Cómo entrena: en cada fold aprende con los otros 4, arranca del promedio y suma árboles de a uno; cada árbol sortea el 80 % de las mascotas y el 60 % de las features, hasta 70 hojas; suma al 1 % y corta cuando pasan 200 árboles sin mejorar (usó entre 635 y 973). Los parámetros son los de la plantilla, sin búsqueda, para que todos los modelos arranquen con el mismo protocolo.</aside>
 </section>
 
@@ -461,7 +484,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="tarjeta-d a" style="--i:5;"><h3>Acierta más las puntas que el medio</h3><p class="chico" style="margin-top:12px;">Clase 1: <b class="c-crema">42 %</b> · clase 4: <b class="c-crema">49 %</b><br>Clase 2: <b class="c-crema">34 %</b> · clase 3: <b class="c-crema">29 %</b><br>Las del medio se confunden con sus vecinas: el QWK lo castiga poco.</p></div>
 <div class="tarjeta-d a" style="--i:6;"><h3>Nunca predice la clase 0</h3><p class="chico" style="margin-top:12px;">Son el <b class="c-crema">2,7 %</b>. Mover un umbral para predecirlas se llevaría muchas de otras clases: al QWK le conviene mandarlas a la 1 (error de una clase).</p></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>11</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>12</p></div>
 <aside>Pia: resultados de LightGBM. QWK OOF 0.4435, RMSE 1.0441 y 0.42647 en Kaggle: el mejor modelo individual del equipo en Kaggle y el que menos cae entre validación y test (0.017). Acierta bien las puntas (42 % de la clase 1, 49 % de la 4) y menos el medio (34 % de la 2, 29 % de la 3): las del medio se confunden con sus vecinas y el QWK castiga poco ese error. Nunca predice la clase 0: son pocas, el modelo no las separa, y mover un umbral para predecirlas le cuesta más al QWK que mandarlas a la clase 1.</aside>
 </section>
 
@@ -506,7 +529,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="pill pill-bosque">λ = 5</p>
 <p class="pill pill-sol">3 semillas por fold</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>12</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>13</p></div>
 <aside>Pia: XGBoost crece los árboles por niveles: divide todos los nodos de un nivel antes de pasar al siguiente, hasta una profundidad máxima; con 7, hasta 128 hojas. Además frena cuánto corrige cada hoja con la penalización λ: el promedio de los errores se achica más cuanto menos mascotas tiene la hoja (con λ = 5, una hoja de 10 corrige 10/15, una de 100 corrige 100/105). Sirve para evitar el sobreajuste. Cómo entrena: misma lógica que LightGBM; cambia que sortea el 40 % de las features, crece por niveles hasta profundidad 7, pide al menos 10 mascotas por hoja, λ = 5, y en cada fold promedia 3 modelos con semillas distintas.</aside>
 </section>
 
@@ -538,7 +561,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">En QWK y Kaggle queda un poco abajo:</b> la diferencia está en cómo caen los umbrales.</p>
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">Correlación 0.975 con LightGBM,</b> pero aporta algo distinto: 19 % del peso en el ensamble.</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>13</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>14</p></div>
 <aside>Pia: con los parámetros de la plantilla XGBoost quedaba abajo de LightGBM, así que lo ajustamos. Un cambio por vez, quedándonos con cada uno solo si bajaba el RMSE OOF (no el QWK, porque depende de los umbrales y mete ruido). Quedaron igual: learning rate 0.01, 5.000 árboles como techo, early stopping 200 (usó 611 a 1.313 árboles), subsample 0.8 y tree_method hist (histogramas: más rápido y categóricas nativas). max_depth: probamos 4, 5 y 6 y ninguna mejoró, queda en 7. Mejoraron: min_child_weight 10, reg_lambda 5, colsample_bytree 0.4 (el que más rindió: cada árbol ve unas 113 de 283 features) y 3 semillas promediadas. Resultado: RMSE 1.0442 (empata con LightGBM), QWK 0.4410, Kaggle 0.41813. Correlación 0.975 con LightGBM; 19 % del peso en el ensamble. Pase: Cande presenta CatBoost y la red.</aside>
 </section>
 
@@ -564,7 +587,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 </div>
 <div class="espacio"></div>
 <p class="mono c-bosque a" style="--i:7; margin-bottom:-16px;"><b>Hiperparámetros:</b> depth = 6 · learning_rate = 0.03 · l2_leaf_reg = 3 · subsample = 0.8 · early stopping = 200</p>
-<div class="pie"><p>Esquema con valores de ejemplo: nuestros árboles hacen 6 preguntas (64 hojas)</p><p>14</p></div>
+<div class="pie"><p>Esquema con valores de ejemplo: nuestros árboles hacen 6 preguntas (64 hojas)</p><p>15</p></div>
 <aside>Cande: CatBoost tiene la misma base que contó Pia, pero cambia la forma del árbol: es simétrico, en cada nivel hace la misma pregunta en todas las ramas. Ejemplo: Luna tiene 2 meses, 4 fotos y es perra; responde sí, sí y no, y cae en la hoja de −0.7. Ese número es cuánto corregir la predicción, y se suma achicado por el learning rate. Es un esquema con valores de ejemplo: los nuestros hacen 6 preguntas, o sea 64 hojas, y se usaron entre 562 y 940 árboles según el fold. Lo otro distinto son las 16 categóricas: reemplaza cada categoría por el promedio del target calculado solo con las filas anteriores en un orden al azar, así no filtra el target. Es el mejor QWK OOF de un modelo individual, aunque los cuatro están cerca (LightGBM 0.4435, red 0.4432, XGBoost 0.4410). La v2 sumó la descripción como texto y 3 semillas: el texto quedó primero en importancia, pero el RMSE quedó igual (1.0427), así que no aportaba información nueva. Se quedó la v1.</aside>
 </section>
 
@@ -582,7 +605,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 </svg>
 <div class="espacio"></div>
 <p class="mono c-bosque a" style="--i:26; margin-bottom:-16px;"><b>Hiperparámetros:</b> dropout = 0.5 · learning_rate = 3e-4 · weight_decay = 1e-2 · batch = 512 · early stopping = 12</p>
-<div class="pie"><p>Esquema con valores de ejemplo. Punteadas: neuronas que el dropout apaga al entrenar</p><p>15</p></div>
+<div class="pie"><p>Esquema con valores de ejemplo. Punteadas: neuronas que el dropout apaga al entrenar</p><p>16</p></div>
 <aside>Cande: un perceptrón multicapa en PyTorch, el único modelo sin árboles. Las categóricas entran por embeddings, un vector aprendido por categoría, y las numéricas con QuantileTransformer, más un indicador por cada columna con faltantes; todo ajustado solo con el train de cada fold. Se juntan en una sola lista por mascota. Pasa por dos capas, de 256 y 128 neuronas, y sale un número: la velocidad de adopción predicha. Las neuronas punteadas son las que el dropout apaga: la mitad, al azar, en cada paso del entrenamiento, para que la red no memorice; al predecir se usan todas. Es un esquema con valores de ejemplo. Pérdida MSE, AdamW y early stopping. En datos tabulares suele rendir algo menos que los boostings, pero sus errores son distintos, y eso es lo que más ayuda al ensamble.</aside>
 </section>
 
@@ -624,7 +647,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="mono c-crema" style="margin-top:8px;">QWK 0.4432 · LB 0.40993</p>
 </div>
 </div>
-<div class="pie"><p>Mejor época: la que eligió el early stopping en cada fold</p><p>16</p></div>
+<div class="pie"><p>Mejor época: la que eligió el early stopping en cada fold</p><p>17</p></div>
 <aside>Cande: la v1 sobreajustaba: la mejor época caía entre la 1 y la 4, o sea que la red empeoraba casi desde el arranque. La v2 regularizó (red más chica, dropout 0.5, weight decay 1e-2, learning rate más bajo) y la red empezó a mejorar durante unas 15 épocas. La v3 promedia 8 redes por fold en vez de 3 y logra el mejor RMSE OOF, 1.0437, que es lo que usa el ensamble para elegir los pesos. Antes de correrla fijamos el criterio: pasaba a ser la oficial si bajaba el RMSE y el QWK no caía más de 0.005. Lo cumplió.</aside>
 </section>
 
@@ -641,7 +664,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="tarjeta col a" style="--i:5; flex:1;"><p class="n44 c-sol-t">2</p><h3 style="margin-top:12px;">Pesos óptimos</h3><p class="chico" style="margin-top:8px;">Promedio ponderado de las predicciones continuas, con los pesos que minimizan el RMSE OOF.</p></div>
 <div class="tarjeta col a" style="--i:6; flex:1;"><p class="n44 c-sol-t">3</p><h3 style="margin-top:12px;">Umbrales nuevos</h3><p class="chico" style="margin-top:8px;">Los cortes se calculan de nuevo sobre la combinación, sin heredar los de cada modelo.</p></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>17</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>18</p></div>
 <aside>Kevin: por qué combinar. Cuanto menos se parecen los errores de dos modelos, más suma combinarlos: la red se correlaciona 0.92 a 0.93 con los boostings, y los boostings entre sí 0.95 a 0.98. El ensamble toma la versión oficial de cada modelo final, combina sus predicciones continuas con los pesos que minimizan el RMSE OOF y vuelve a calcular los umbrales sobre la combinación.</aside>
 </section>
 
@@ -672,7 +695,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="mono tenue" style="font-size:28px;">Umbrales del ensamble · criterio <span class="c-menta">dist</span>: misma proporción de clases que en train</p>
 <div class="pista" style="width:1664px; height:104px; margin-top:12px;"><p class="mono c-sol" style="position:absolute; left:248px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">1.61</p><p class="mono c-sol" style="position:absolute; left:580px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">2.12</p><p class="mono c-sol" style="position:absolute; left:912px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">2.52</p><p class="mono c-sol" style="position:absolute; left:1244px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">2.90</p><div class="fila" style="position:absolute; left:0px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">0</p><p class="c-menta" style="font-size:26px; line-height:1;">mismo día</p></div><div class="fila" style="position:absolute; left:332px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">1</p><p class="c-menta" style="font-size:26px; line-height:1;">1 a 7 días</p></div><div class="fila" style="position:absolute; left:664px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">2</p><p class="c-menta" style="font-size:26px; line-height:1;">8 a 30 días</p></div><div class="fila" style="position:absolute; left:996px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">3</p><p class="c-menta" style="font-size:26px; line-height:1;">31 a 90 días</p></div><div class="fila" style="position:absolute; left:1328px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">4</p><p class="c-menta" style="font-size:26px; line-height:1;">no adoptada</p></div></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>18</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>19</p></div>
 <aside>Kevin: el resultado. El ensamble final saca 0.43501 en Kaggle, la mejor submission del equipo y 0.0085 más que el mejor modelo solo, LightGBM v1. También es el mejor en validación: RMSE OOF 1.0372 y QWK OOF 0.4530. Los pesos premian la diversidad: la red v3 se lleva el 41 % aunque CatBoost tenga mejor RMSE, porque es la que menos se parece a los boostings. Si preguntan por los umbrales: se probaron tres criterios, empataron en validación, y quedó el de distribución (deja en test la misma proporción de clases que en train).</aside>
 </section>
 
@@ -700,7 +723,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">2 · Rango chico:</b> los finales, entre 0.441 y 0.447 en validación, unas 2 centésimas arriba de los baselines.</p>
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">3 · El orden cambia:</b> CatBoost es el mejor en validación y LightGBM en Kaggle.</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>19</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>20</p></div>
 <aside>Pia: cada fila es un modelo con dos puntos: el QWK de validación (OOF, verde oscuro) y el score en Kaggle (ocre), sobre el test privado de unas 4.000 mascotas que ningún modelo vio. A la derecha, cuánto cae cada uno. Tres lecturas: 1) todos pierden al pasar a Kaggle, entre 0.017 y 0.033: parte es porque el OOF es algo optimista (slide siguiente) y el resto es ruido del test. 2) Los modelos finales quedan en un rango chico, 0.441 a 0.447, unas 2 centésimas arriba de los baselines. 3) El orden cambia según dónde se mida: CatBoost es el mejor en validación y LightGBM en Kaggle; con diferencias tan chicas depende de qué mascotas tocaron. (Clic) El ensamble final queda arriba en las dos: 0.4530 en validación y 0.43501 en Kaggle, casi una centésima más que el mejor modelo solo, y es el que menos cae junto con LightGBM.</aside>
 </section>
 
@@ -714,7 +737,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="col linea-c a" style="--i:4;"><p class="grande c-bosque">2,7 %</p><h3 style="margin-top:24px;">La clase 0</h3><p class="chico" style="margin-top:8px;">Adopciones del mismo día: <b class="c-bosque">2,7 %</b> de las mascotas. Ningún modelo las distingue: es un límite real.</p><p class="chico c-bosque" style="margin-top:16px;"><b>Por qué:</b> el primer umbral queda siempre debajo de 0.5, así que van a la clase 1.</p><p class="chico" style="margin-top:12px;">Confundir 0 con 1 es un error de distancia 1: al QWK le cuesta poco.</p></div>
 </div>
 <div class="espacio"></div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>20</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>21</p></div>
 <aside>Pia: tres limitaciones. 1) El ruido del score de Kaggle, ±0.018: con un bootstrap por rescatista sobre las predicciones OOF (1.000 tests simulados del tamaño del de Kaggle, sorteando rescatistas completos con reposición) el mismo modelo varía ±0.018 solo según qué mascotas le tocan. Por eso decidimos con la validación cruzada. 2) El QWK de validación es algo optimista: umbrales y early stopping se ajustan con los mismos folds que se evalúan; en LightGBM infla unas 4 a 5 milésimas. Afecta a todos por igual, así que la comparación es justa. 3) La clase 0: 2,7 %, ningún modelo la predice porque el primer umbral queda debajo de 0.5. Cuesta poco al QWK, pero ningún modelo sirve para identificar las adopciones del mismo día. Pase: Cande cierra con las conclusiones.</aside>
 </section>
 
@@ -726,7 +749,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="fila fragment" style="gap:40px; align-items:flex-start; border-top:2px solid #2E6049; padding:28px 0;"><p class="medio c-sol" style="width:80px;">2</p><div class="col" style="flex:1;"><h3 style="font-size:44px;">El techo lo marcan las features</h3><p style="margin-top:10px;">Cuatro algoritmos muy distintos terminan entre 0.441 y 0.447 de QWK con las mismas 283 features.</p></div></div>
 <div class="fila fragment" style="gap:40px; align-items:flex-start; border-top:2px solid #2E6049; border-bottom:2px solid #2E6049; padding:28px 0;"><p class="medio c-sol" style="width:80px;">3</p><div class="col" style="flex:1;"><h3 style="font-size:44px;">Combinar es lo que más suma</h3><p style="margin-top:10px;">El ensamble supera a todos los modelos, y el que más aporta es el más distinto: la red neuronal.</p></div></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>21</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>22</p></div>
 <aside>Cande: tres conclusiones, una por clic. (Clic) Los umbrales: LightGBM y CatBoost mostraron que el corte entre las clases 1 y 2 explica gran parte de las diferencias de QWK entre versiones. (Clic) Los modelos finales quedan todos entre 0.441 y 0.447 con las mismas features: más ganancia requiere features nuevas. (Clic) El ensamble es lo que más suma, y los pesos premian la diversidad.</aside>
 </section>
 

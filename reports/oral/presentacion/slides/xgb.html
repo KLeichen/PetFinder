@@ -26,6 +26,6 @@
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">En QWK y Kaggle queda un poco abajo:</b> la diferencia está en cómo caen los umbrales.</p>
 <p class="chico linea-c" style="flex:1;"><b class="c-bosque">Correlación 0.975 con LightGBM,</b> pero aporta algo distinto: 19 % del peso en el ensamble.</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>13</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>14</p></div>
 <aside>Pia: con los parámetros de la plantilla XGBoost quedaba abajo de LightGBM, así que lo ajustamos. Un cambio por vez, quedándonos con cada uno solo si bajaba el RMSE OOF (no el QWK, porque depende de los umbrales y mete ruido). Quedaron igual: learning rate 0.01, 5.000 árboles como techo, early stopping 200 (usó 611 a 1.313 árboles), subsample 0.8 y tree_method hist (histogramas: más rápido y categóricas nativas). max_depth: probamos 4, 5 y 6 y ninguna mejoró, queda en 7. Mejoraron: min_child_weight 10, reg_lambda 5, colsample_bytree 0.4 (el que más rindió: cada árbol ve unas 113 de 283 features) y 3 semillas promediadas. Resultado: RMSE 1.0442 (empata con LightGBM), QWK 0.4410, Kaggle 0.41813. Correlación 0.975 con LightGBM; 19 % del peso en el ensamble. Pase: Cande presenta CatBoost y la red.</aside>
 </section>

@@ -37,6 +37,6 @@
 <p class="chico c-bosque" style="margin-top:20px; font-weight:700;">Al final: predicción continua → clase, con los 4 umbrales que maximizan el QWK</p>
 </div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>11</p></div>
 <aside>Pia: LightGBM crece los árboles por hojas: en cada paso divide solo la hoja que más reduce el error (en el dibujo, primero la raíz, después A y después A1; B y A2 ganan poco y no se dividen). Por eso se limita con num_leaves. Cómo entrena: en cada fold aprende con los otros 4, arranca del promedio y suma árboles de a uno; cada árbol sortea el 80 % de las mascotas y el 60 % de las features, hasta 70 hojas; suma al 1 % y corta cuando pasan 200 árboles sin mejorar (usó entre 635 y 973). Los parámetros son los de la plantilla, sin búsqueda, para que todos los modelos arranquen con el mismo protocolo.</aside>
 </section>

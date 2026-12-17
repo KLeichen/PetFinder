@@ -20,6 +20,6 @@
 </div>
 <div class="espacio"></div>
 <p class="mono c-bosque a" style="--i:7; margin-bottom:-16px;"><b>Hiperparámetros:</b> depth = 6 · learning_rate = 0.03 · l2_leaf_reg = 3 · subsample = 0.8 · early stopping = 200</p>
-<div class="pie"><p>Esquema con valores de ejemplo: nuestros árboles hacen 6 preguntas (64 hojas)</p><p>14</p></div>
+<div class="pie"><p>Esquema con valores de ejemplo: nuestros árboles hacen 6 preguntas (64 hojas)</p><p>15</p></div>
 <aside>Cande: CatBoost tiene la misma base que contó Pia, pero cambia la forma del árbol: es simétrico, en cada nivel hace la misma pregunta en todas las ramas. Ejemplo: Luna tiene 2 meses, 4 fotos y es perra; responde sí, sí y no, y cae en la hoja de −0.7. Ese número es cuánto corregir la predicción, y se suma achicado por el learning rate. Es un esquema con valores de ejemplo: los nuestros hacen 6 preguntas, o sea 64 hojas, y se usaron entre 562 y 940 árboles según el fold. Lo otro distinto son las 16 categóricas: reemplaza cada categoría por el promedio del target calculado solo con las filas anteriores en un orden al azar, así no filtra el target. Es el mejor QWK OOF de un modelo individual, aunque los cuatro están cerca (LightGBM 0.4435, red 0.4432, XGBoost 0.4410). La v2 sumó la descripción como texto y 3 semillas: el texto quedó primero en importancia, pero el RMSE quedó igual (1.0427), así que no aportaba información nueva. Se quedó la v1.</aside>
 </section>
