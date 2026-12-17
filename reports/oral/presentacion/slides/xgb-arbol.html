@@ -1,0 +1,44 @@
+<section id="xgb-arbol" class="menta" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">03 · Boostings</p>
+<h2 class="a" style="--i:1;">XGBoost: por niveles y con penalización</h2>
+<div class="fila" style="gap:56px; margin-top:32px; align-items:flex-start;">
+<div class="col a" style="--i:2; width:560px;">
+<svg width="560" height="300" viewBox="-30 -20 680 360" aria-label="Árbol que crece por niveles" style="font-family:'Nunito Sans',Arial,sans-serif;">
+<g stroke="#5E8172" stroke-width="3" fill="none">
+<line x1="320" y1="64" x2="170" y2="130"/><line x1="320" y1="64" x2="470" y2="130"/>
+<line x1="170" y1="194" x2="95" y2="260"/><line x1="170" y1="194" x2="245" y2="260"/>
+<line x1="470" y1="194" x2="395" y2="260"/><line x1="470" y1="194" x2="545" y2="260"/>
+</g>
+<g stroke="#9CC4B6" stroke-width="2" stroke-dasharray="6 6"><line x1="-30" y1="112" x2="650" y2="112"/><line x1="-30" y1="242" x2="650" y2="242"/></g>
+<g fill="#44604F" font-size="18" font-weight="700"><text x="-28" y="38">nivel 1</text><text x="-28" y="168">nivel 2</text><text x="-28" y="298">nivel 3</text></g>
+<rect x="245" y="0" width="150" height="64" rx="14" fill="#183D2E"/><text x="320" y="40" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">Raíz</text>
+<rect x="95" y="130" width="150" height="64" rx="14" fill="#183D2E"/><text x="170" y="170" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">A</text>
+<rect x="395" y="130" width="150" height="64" rx="14" fill="#183D2E"/><text x="470" y="170" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">B</text>
+<g fill="#F5F0E6" stroke="#183D2E" stroke-width="3"><rect x="45" y="260" width="100" height="56" rx="12"/><rect x="195" y="260" width="100" height="56" rx="12"/><rect x="345" y="260" width="100" height="56" rx="12"/><rect x="495" y="260" width="100" height="56" rx="12"/></g>
+<g fill="#183D2E" font-size="22" font-weight="700" text-anchor="middle"><text x="95" y="296">A1</text><text x="245" y="296">A2</text><text x="395" y="296">B1</text><text x="545" y="296">B2</text></g>
+</svg>
+<p class="chico" style="margin-top:20px;">Divide <b class="c-bosque">todos los nodos de un nivel</b> antes de bajar al siguiente: los árboles quedan parejos.</p>
+<p class="chico" style="margin-top:12px;">Se limita con la <b class="c-bosque">profundidad máxima</b>: con 7, hasta 2⁷ = <b class="c-bosque">128 hojas</b>.</p>
+</div>
+<div class="tarjeta a" style="--i:3; flex:1;">
+<p class="mono c-sol-t" style="font-weight:700;">La penalización λ (reg_lambda)</p>
+<p class="chico" style="margin-top:12px;">Sin freno, cada hoja corrige con <b class="c-bosque">el promedio de los errores</b> de sus mascotas. Con λ, ese promedio se achica, y <b class="c-bosque">más cuanto menos mascotas tiene la hoja</b>.</p>
+<p class="mono tenue" style="margin-top:24px;">Con λ = 5, cuánto de su promedio corrige cada hoja</p>
+<div class="fila" style="gap:20px; align-items:center; margin-top:16px;"><p class="chico c-bosque" style="width:250px; font-weight:700;">hoja de 10 mascotas</p><div class="pista-b" style="width:390px; height:36px;"><div class="barra b-sol cx" style="--i:1; width:260px; height:36px;"></div></div><p class="mono c-bosque">10/15 ≈ ⅔</p></div>
+<div class="fila" style="gap:20px; align-items:center; margin-top:14px;"><p class="chico c-bosque" style="width:250px; font-weight:700;">hoja de 100 mascotas</p><div class="pista-b" style="width:390px; height:36px;"><div class="barra b-bosque cx" style="--i:2; width:371px; height:36px;"></div></div><p class="mono c-bosque">100/105 ≈ todo</p></div>
+<p class="chico" style="margin-top:24px; border-top:2px solid #E2D9C6; padding-top:16px;"><b class="c-bosque">Para qué:</b> una hoja con pocas mascotas puede tener un promedio extremo por casualidad. Así el modelo le cree menos: <b class="c-bosque">evita el sobreajuste</b>.</p>
+</div>
+</div>
+<div class="espacio"></div>
+<p class="mono a" style="--i:4;">Cómo entrena · igual que LightGBM (promedio + árboles al 1 %, early stopping 200). Lo que cambia:</p>
+<div class="fila a" style="--i:5; gap:14px; margin-top:14px; flex-wrap:wrap;">
+<p class="pill pill-bosque">80 % de las mascotas</p>
+<p class="pill pill-bosque">40 % de las features</p>
+<p class="pill pill-bosque">profundidad 7</p>
+<p class="pill pill-bosque">≥ 10 mascotas por hoja</p>
+<p class="pill pill-bosque">λ = 5</p>
+<p class="pill pill-sol">3 semillas por fold</p>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>12</p></div>
+<aside>Pia: XGBoost crece los árboles por niveles: divide todos los nodos de un nivel antes de pasar al siguiente, hasta una profundidad máxima; con 7, hasta 128 hojas. Además frena cuánto corrige cada hoja con la penalización λ: el promedio de los errores se achica más cuanto menos mascotas tiene la hoja (con λ = 5, una hoja de 10 corrige 10/15, una de 100 corrige 100/105). Sirve para evitar el sobreajuste. Cómo entrena: misma lógica que LightGBM; cambia que sortea el 40 % de las features, crece por niveles hasta profundidad 7, pide al menos 10 mascotas por hoja, λ = 5, y en cada fold promedia 3 modelos con semillas distintas.</aside>
+</section>

@@ -1,0 +1,42 @@
+<section id="lgbm-arbol" class="claro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">03 · Boostings</p>
+<h2 class="a" style="--i:1;">LightGBM: los árboles crecen por hojas</h2>
+<div class="fila" style="gap:56px; margin-top:44px; align-items:flex-start;">
+<div class="col a" style="--i:2; width:520px;">
+<svg width="520" height="347" viewBox="-20 -20 640 420" aria-label="Árbol que crece por hojas" style="font-family:'Nunito Sans',Arial,sans-serif;">
+<g stroke="#93A79C" stroke-width="3" fill="none">
+<line x1="300" y1="64" x2="180" y2="140"/><line x1="300" y1="64" x2="440" y2="140"/>
+<line x1="180" y1="204" x2="90" y2="270"/><line x1="180" y1="204" x2="280" y2="270"/>
+<line x1="90" y1="334" x2="45" y2="352"/><line x1="90" y1="334" x2="145" y2="352"/>
+</g>
+<rect x="225" y="0" width="150" height="64" rx="14" fill="#183D2E"/><text x="300" y="28" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">Raíz</text><text x="300" y="52" fill="#CFE9E1" font-size="18" text-anchor="middle">gana 50</text>
+<rect x="105" y="140" width="150" height="64" rx="14" fill="#183D2E"/><text x="180" y="168" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">A</text><text x="180" y="192" fill="#CFE9E1" font-size="18" text-anchor="middle">gana 30</text>
+<rect x="365" y="140" width="150" height="64" rx="14" fill="none" stroke="#93A79C" stroke-width="3" stroke-dasharray="8 6"/><text x="440" y="168" fill="#5E6E66" font-size="24" font-weight="700" text-anchor="middle">B</text><text x="440" y="192" fill="#5E6E66" font-size="18" text-anchor="middle">gana 4</text>
+<text x="440" y="232" fill="#5E6E66" font-size="20" text-anchor="middle">gana poco: no se divide</text>
+<rect x="15" y="270" width="150" height="64" rx="14" fill="#183D2E"/><text x="90" y="298" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">A1</text><text x="90" y="322" fill="#CFE9E1" font-size="18" text-anchor="middle">gana 20</text>
+<rect x="205" y="270" width="150" height="64" rx="14" fill="none" stroke="#93A79C" stroke-width="3" stroke-dasharray="8 6"/><text x="280" y="298" fill="#5E6E66" font-size="24" font-weight="700" text-anchor="middle">A2</text><text x="280" y="322" fill="#5E6E66" font-size="18" text-anchor="middle">gana 2</text>
+<rect x="5" y="352" width="80" height="40" rx="10" fill="#CFE9E1"/><text x="45" y="378" fill="#183D2E" font-size="18" text-anchor="middle">hoja</text>
+<rect x="105" y="352" width="80" height="40" rx="10" fill="#CFE9E1"/><text x="145" y="378" fill="#183D2E" font-size="18" text-anchor="middle">hoja</text>
+<g font-size="20" font-weight="700" text-anchor="middle"><circle cx="225" cy="0" r="18" fill="#F2B63D"/><text x="225" y="7" fill="#183D2E">1</text><circle cx="105" cy="140" r="18" fill="#F2B63D"/><text x="105" y="147" fill="#183D2E">2</text><circle cx="15" cy="270" r="18" fill="#F2B63D"/><text x="15" y="277" fill="#183D2E">3</text></g>
+</svg>
+<p class="chico" style="margin-top:28px;">En cada paso divide <b class="c-bosque">solo la hoja que más reduce el error</b>, aunque el árbol quede desbalanceado.</p>
+<p class="chico" style="margin-top:12px;">Sin límite arma ramas muy profundas que se aprenden casos puntuales: el tamaño se controla con la <b class="c-bosque">cantidad máxima de hojas</b>.</p>
+</div>
+<div class="col a" style="--i:3; flex:1;">
+<p class="mono tenue">Cómo entrena · parámetros de la plantilla, sin búsqueda</p>
+<div style="display:grid; grid-template-columns:260px 100px 1fr; column-gap:24px; margin-top:16px;">
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">learning_rate</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">0.01</p><p class="chico linea-c" style="padding:12px 0;">cada árbol suma al 1 %: aprende de a poco, generaliza mejor</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">n_estimators</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">5.000</p><p class="chico linea-c" style="padding:12px 0;">máximo de árboles: es solo un techo</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">early stopping</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">200</p><p class="chico linea-c" style="padding:12px 0;">200 árboles sin mejorar → corta. Usó <b class="c-bosque">635 a 973</b> árboles</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">num_leaves</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">70</p><p class="chico linea-c" style="padding:12px 0;">hojas máximas por árbol: cuántas interacciones captura</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">subsample</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">0.8</p><p class="chico linea-c" style="padding:12px 0;">sortea el 80 % de las mascotas por árbol</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">colsample_bytree</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">0.6</p><p class="chico linea-c" style="padding:12px 0;">sortea el 60 % de las 283 features por árbol</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">min_child_samples</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">20</p><p class="chico linea-c" style="padding:12px 0;">mínimo de mascotas por hoja (por defecto)</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">semilla</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">42</p><p class="chico linea-c" style="padding:12px 0;">la del equipo: fija los sorteos</p>
+</div>
+<p class="chico c-bosque" style="margin-top:20px; font-weight:700;">Al final: predicción continua → clase, con los 4 umbrales que maximizan el QWK</p>
+</div>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
+<aside>Pia: LightGBM crece los árboles por hojas: en cada paso divide solo la hoja que más reduce el error (en el dibujo, primero la raíz, después A y después A1; B y A2 ganan poco y no se dividen). Por eso se limita con num_leaves. Cómo entrena: en cada fold aprende con los otros 4, arranca del promedio y suma árboles de a uno; cada árbol sortea el 80 % de las mascotas y el 60 % de las features, hasta 70 hojas; suma al 1 % y corta cuando pasan 200 árboles sin mejorar (usó entre 635 y 973). Los parámetros son los de la plantilla, sin búsqueda, para que todos los modelos arranquen con el mismo protocolo.</aside>
+</section>

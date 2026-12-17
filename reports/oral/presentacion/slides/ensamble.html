@@ -11,6 +11,6 @@
 <div class="tarjeta col a" style="--i:5; flex:1;"><p class="n44 c-sol-t">2</p><h3 style="margin-top:12px;">Pesos óptimos</h3><p class="chico" style="margin-top:8px;">Promedio ponderado de las predicciones continuas, con los pesos que minimizan el RMSE OOF.</p></div>
 <div class="tarjeta col a" style="--i:6; flex:1;"><p class="n44 c-sol-t">3</p><h3 style="margin-top:12px;">Umbrales nuevos</h3><p class="chico" style="margin-top:8px;">Los cortes se calculan de nuevo sobre la combinación, sin heredar los de cada modelo.</p></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>14</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>17</p></div>
 <aside>Kevin: por qué combinar. Cuanto menos se parecen los errores de dos modelos, más suma combinarlos: la red se correlaciona 0.92 a 0.93 con los boostings, y los boostings entre sí 0.95 a 0.98. El ensamble toma la versión oficial de cada modelo final, combina sus predicciones continuas con los pesos que minimizan el RMSE OOF y vuelve a calcular los umbrales sobre la combinación.</aside>
 </section>

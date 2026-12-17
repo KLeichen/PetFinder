@@ -36,6 +36,6 @@
 <p class="mono c-crema" style="margin-top:8px;">QWK 0.4432 · LB 0.40993</p>
 </div>
 </div>
-<div class="pie"><p>Mejor época: la que eligió el early stopping en cada fold</p><p>13</p></div>
+<div class="pie"><p>Mejor época: la que eligió el early stopping en cada fold</p><p>16</p></div>
 <aside>Cande: la v1 sobreajustaba: la mejor época caía entre la 1 y la 4, o sea que la red empeoraba casi desde el arranque. La v2 regularizó (red más chica, dropout 0.5, weight decay 1e-2, learning rate más bajo) y la red empezó a mejorar durante unas 15 épocas. La v3 promedia 8 redes por fold en vez de 3 y logra el mejor RMSE OOF, 1.0437, que es lo que usa el ensamble para elegir los pesos. Antes de correrla fijamos el criterio: pasaba a ser la oficial si bajaba el RMSE y el QWK no caía más de 0.005. Lo cumplió.</aside>
 </section>

@@ -18,6 +18,6 @@
 <p class="pill pill-bosque">MSE · AdamW · early stopping</p>
 <p class="pill pill-sol">preprocesamiento ajustado solo con el train de cada fold</p>
 </div>
-<div class="pie"><p>Alto de cada bloque: cantidad de neuronas</p><p>12</p></div>
+<div class="pie"><p>Alto de cada bloque: cantidad de neuronas</p><p>15</p></div>
 <aside>Cande: un perceptrón multicapa en PyTorch. Las categóricas entran por embeddings y las numéricas se transforman a distribución normal con QuantileTransformer, con un indicador por cada columna con faltantes; todo ajustado solo con el train de cada fold. Dos capas ocultas, de 256 y 128 neuronas, y una salida continua. Pérdida MSE, AdamW y early stopping. En datos tabulares suele rendir algo menos que los boostings, pero sus errores son distintos, y eso es lo que más ayuda al ensamble.</aside>
 </section>

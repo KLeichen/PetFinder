@@ -364,53 +364,182 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <aside>Kevin: su baseline. Random Forest con 600 árboles. La ablación compara el mismo modelo con distintas features: solo las del 00 da 0.4069; sumando el 01 sube a 0.4213, +0.014 de QWK, y esas features se llevan el 52 % de la importancia. El target encoding de raza, estado y colores no aporta. LB 0.39375.</aside>
 </section>
 
+<section id="gb" class="oscuro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">03 · Boostings</p>
+<h2 class="a" style="--i:1;">Gradient boosting: árboles en cadena</h2>
+<p class="mono tenue a" style="--i:2; margin-top:12px;">LightGBM y XGBoost · misma base que el resto: mismas features, mismos folds, regresión con umbrales</p>
+<div class="fila" style="gap:48px; margin-top:32px; align-items:stretch;">
+<div class="tarjeta-d a" style="--i:2; width:500px; display:flex; flex-direction:column;">
+<p class="mono c-sol">La pieza básica: el árbol</p>
+<p class="chico c-crema" style="margin-top:16px;">Divide a las mascotas con preguntas: <b>«¿tiene menos de 6 meses?»</b></p>
+<p class="chico" style="margin-top:12px;">Prueba cortes en cada variable y se queda con el que <b class="c-crema">más reduce el error</b>.</p>
+<p class="chico" style="margin-top:12px;">Cada hoja devuelve un número: <b class="c-crema">el promedio</b> de las mascotas que cayeron ahí.</p>
+<div class="espacio"></div>
+<p class="chico c-crema" style="border-top:2px solid #2E6049; padding-top:16px;">Lo que cambia entre los dos modelos: <b class="c-sol">cómo crece cada árbol</b> y <b class="c-sol">los parámetros</b>.</p>
+</div>
+<div style="flex:1; display:grid; grid-template-columns:1fr 1fr; column-gap:40px; row-gap:20px;">
+<div class="fila a" style="--i:3; gap:20px; align-items:flex-start;"><p class="n44 c-sol" style="width:40px;">1</p><div class="col"><h3>Arranca con el promedio</h3><p class="chico">AdoptionSpeed ≈ 2,5, igual para todas</p></div></div>
+<div class="fila a" style="--i:4; gap:20px; align-items:flex-start;"><p class="n44 c-sol" style="width:40px;">2</p><div class="col"><h3>Calcula el residuo</h3><p class="chico">real − predicho, para cada mascota</p></div></div>
+<div class="fila a" style="--i:5; gap:20px; align-items:flex-start;"><p class="n44 c-sol" style="width:40px;">3</p><div class="col"><h3>Entrena un árbol sobre los residuos</h3><p class="chico">aprende lo que le falta a la predicción</p></div></div>
+<div class="fila a" style="--i:6; gap:20px; align-items:flex-start;"><p class="n44 c-sol" style="width:40px;">4</p><div class="col"><h3>Lo suma, pero achicado</h3><p class="chico">por el learning rate: avanza de a poco</p></div></div>
+<div class="fila a" style="--i:7; gap:20px; align-items:flex-start;"><p class="n44 c-sol" style="width:40px;">5</p><div class="col"><h3>Recalcula los residuos y repite</h3><p class="chico">cada árbol corrige lo que dejaron los anteriores</p></div></div>
+<div class="fila a" style="--i:8; gap:20px; align-items:flex-start;"><p class="n44 c-sol" style="width:40px;">6</p><div class="col"><h3>Early stopping</h3><p class="chico">si no mejora en validación durante muchos árboles, corta</p></div></div>
+</div>
+</div>
+<div class="espacio"></div>
+<div class="a" style="--i:9; border:2px solid #F2B63D; border-radius:24px; padding:16px 32px; text-align:center;">
+<p class="mono c-crema" style="font-size:30px;">predicción = promedio + <span class="c-sol">learning rate</span> · (árbol₁ + árbol₂ + … + árbolₙ)</p>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>09</p></div>
+<aside>Pia: qué es el gradient boosting. En vez de un árbol grande, muchos árboles chicos en cadena, cada uno corrigiendo lo que los anteriores predicen mal; la predicción final es la suma. El árbol: divide con preguntas, elige el corte que más baja el error, cada hoja devuelve el promedio. Los 6 pasos: promedio (≈2,5), residuo, árbol sobre los residuos, se suma achicado por el learning rate, se repite, y early stopping. Lo que cambia entre LightGBM y XGBoost: cómo crece cada árbol y los parámetros.</aside>
+</section>
+
+<section id="lgbm-arbol" class="claro" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">03 · Boostings</p>
+<h2 class="a" style="--i:1;">LightGBM: los árboles crecen por hojas</h2>
+<div class="fila" style="gap:56px; margin-top:44px; align-items:flex-start;">
+<div class="col a" style="--i:2; width:520px;">
+<svg width="520" height="347" viewBox="-20 -20 640 420" aria-label="Árbol que crece por hojas" style="font-family:'Nunito Sans',Arial,sans-serif;">
+<g stroke="#93A79C" stroke-width="3" fill="none">
+<line x1="300" y1="64" x2="180" y2="140"/><line x1="300" y1="64" x2="440" y2="140"/>
+<line x1="180" y1="204" x2="90" y2="270"/><line x1="180" y1="204" x2="280" y2="270"/>
+<line x1="90" y1="334" x2="45" y2="352"/><line x1="90" y1="334" x2="145" y2="352"/>
+</g>
+<rect x="225" y="0" width="150" height="64" rx="14" fill="#183D2E"/><text x="300" y="28" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">Raíz</text><text x="300" y="52" fill="#CFE9E1" font-size="18" text-anchor="middle">gana 50</text>
+<rect x="105" y="140" width="150" height="64" rx="14" fill="#183D2E"/><text x="180" y="168" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">A</text><text x="180" y="192" fill="#CFE9E1" font-size="18" text-anchor="middle">gana 30</text>
+<rect x="365" y="140" width="150" height="64" rx="14" fill="none" stroke="#93A79C" stroke-width="3" stroke-dasharray="8 6"/><text x="440" y="168" fill="#5E6E66" font-size="24" font-weight="700" text-anchor="middle">B</text><text x="440" y="192" fill="#5E6E66" font-size="18" text-anchor="middle">gana 4</text>
+<text x="440" y="232" fill="#5E6E66" font-size="20" text-anchor="middle">gana poco: no se divide</text>
+<rect x="15" y="270" width="150" height="64" rx="14" fill="#183D2E"/><text x="90" y="298" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">A1</text><text x="90" y="322" fill="#CFE9E1" font-size="18" text-anchor="middle">gana 20</text>
+<rect x="205" y="270" width="150" height="64" rx="14" fill="none" stroke="#93A79C" stroke-width="3" stroke-dasharray="8 6"/><text x="280" y="298" fill="#5E6E66" font-size="24" font-weight="700" text-anchor="middle">A2</text><text x="280" y="322" fill="#5E6E66" font-size="18" text-anchor="middle">gana 2</text>
+<rect x="5" y="352" width="80" height="40" rx="10" fill="#CFE9E1"/><text x="45" y="378" fill="#183D2E" font-size="18" text-anchor="middle">hoja</text>
+<rect x="105" y="352" width="80" height="40" rx="10" fill="#CFE9E1"/><text x="145" y="378" fill="#183D2E" font-size="18" text-anchor="middle">hoja</text>
+<g font-size="20" font-weight="700" text-anchor="middle"><circle cx="225" cy="0" r="18" fill="#F2B63D"/><text x="225" y="7" fill="#183D2E">1</text><circle cx="105" cy="140" r="18" fill="#F2B63D"/><text x="105" y="147" fill="#183D2E">2</text><circle cx="15" cy="270" r="18" fill="#F2B63D"/><text x="15" y="277" fill="#183D2E">3</text></g>
+</svg>
+<p class="chico" style="margin-top:28px;">En cada paso divide <b class="c-bosque">solo la hoja que más reduce el error</b>, aunque el árbol quede desbalanceado.</p>
+<p class="chico" style="margin-top:12px;">Sin límite arma ramas muy profundas que se aprenden casos puntuales: el tamaño se controla con la <b class="c-bosque">cantidad máxima de hojas</b>.</p>
+</div>
+<div class="col a" style="--i:3; flex:1;">
+<p class="mono tenue">Cómo entrena · parámetros de la plantilla, sin búsqueda</p>
+<div style="display:grid; grid-template-columns:260px 100px 1fr; column-gap:24px; margin-top:16px;">
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">learning_rate</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">0.01</p><p class="chico linea-c" style="padding:12px 0;">cada árbol suma al 1 %: aprende de a poco, generaliza mejor</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">n_estimators</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">5.000</p><p class="chico linea-c" style="padding:12px 0;">máximo de árboles: es solo un techo</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">early stopping</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">200</p><p class="chico linea-c" style="padding:12px 0;">200 árboles sin mejorar → corta. Usó <b class="c-bosque">635 a 973</b> árboles</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">num_leaves</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">70</p><p class="chico linea-c" style="padding:12px 0;">hojas máximas por árbol: cuántas interacciones captura</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">subsample</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">0.8</p><p class="chico linea-c" style="padding:12px 0;">sortea el 80 % de las mascotas por árbol</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">colsample_bytree</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">0.6</p><p class="chico linea-c" style="padding:12px 0;">sortea el 60 % de las 283 features por árbol</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">min_child_samples</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">20</p><p class="chico linea-c" style="padding:12px 0;">mínimo de mascotas por hoja (por defecto)</p>
+<p class="mono c-bosque linea-c" style="padding:12px 0; font-weight:700;">semilla</p><p class="n44 c-bosque linea-c" style="padding:8px 0; font-size:32px;">42</p><p class="chico linea-c" style="padding:12px 0;">la del equipo: fija los sorteos</p>
+</div>
+<p class="chico c-bosque" style="margin-top:20px; font-weight:700;">Al final: predicción continua → clase, con los 4 umbrales que maximizan el QWK</p>
+</div>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
+<aside>Pia: LightGBM crece los árboles por hojas: en cada paso divide solo la hoja que más reduce el error (en el dibujo, primero la raíz, después A y después A1; B y A2 ganan poco y no se dividen). Por eso se limita con num_leaves. Cómo entrena: en cada fold aprende con los otros 4, arranca del promedio y suma árboles de a uno; cada árbol sortea el 80 % de las mascotas y el 60 % de las features, hasta 70 hojas; suma al 1 % y corta cuando pasan 200 árboles sin mejorar (usó entre 635 y 973). Los parámetros son los de la plantilla, sin búsqueda, para que todos los modelos arranquen con el mismo protocolo.</aside>
+</section>
+
 <section id="lgbm" class="oscuro" lang="es" data-transition="fade">
 <p class="ceja a" style="--i:0;">03 · Boostings</p>
 <h2 class="a" style="--i:1;">LightGBM: el mejor modelo solo en Kaggle</h2>
-<div class="fila" style="gap:80px; margin-top:56px; align-items:flex-start;">
+<div class="fila" style="gap:80px; margin-top:48px; align-items:flex-start;">
 <div class="col" style="width:640px;">
-<p class="mono tenue a" style="--i:2;">LB Kaggle (privado) · v1</p>
+<p class="mono tenue a" style="--i:2;">LB Kaggle (privado)</p>
 <p class="grande c-sol a" style="--i:2; margin-top:8px;">0.42647</p>
-<p class="mono c-menta a" style="--i:3; margin-top:24px;">QWK OOF 0.4435 · RMSE 1.0441</p>
-<p class="chico a" style="--i:4; margin-top:24px;">Regresión con umbrales optimizados. La v1 es la versión oficial.</p>
+<p class="mono c-menta a" style="--i:3; margin-top:24px;">QWK OOF 0.4435 · RMSE OOF 1.0441</p>
 </div>
 <div class="col a" style="--i:3; flex:1;">
 <div class="fila" style="gap:32px; align-items:center;">
 <div class="fila" style="gap:12px; align-items:center;"><div style="width:24px; height:24px; border-radius:12px; background:#CFE9E1;"></div><p class="mono c-crema">QWK OOF</p></div>
 <div class="fila" style="gap:12px; align-items:center;"><div style="width:24px; height:24px; border-radius:12px; background:#F2B63D;"></div><p class="mono c-crema">LB Kaggle</p></div>
 </div>
-<div class="fila" style="gap:24px; align-items:center; margin-top:40px;"><p class="chico c-crema" style="width:186px; font-weight:700;">v1 · oficial</p><div class="pista" style="width:720px; height:28px;"><div class="eje" style="left:0; top:12px; width:720px;"></div><div class="tramo" style="left:318px; top:12px; width:204px; background:#93B0A2;"></div><div class="punto p-lb-o" style="--i:2; left:304px; top:0;"></div><div class="punto p-oof-o" style="--i:3; left:508px; top:0;"></div><p class="val c-sol" style="left:174px; top:0; text-align:right;">0.42647</p><p class="val c-menta" style="left:546px; top:0;">0.4435</p></div></div>
-<div class="fila" style="gap:24px; align-items:center; margin-top:28px;"><p class="chico c-crema" style="width:186px; font-weight:700;">v2 · descartada</p><div class="pista" style="width:720px; height:28px;"><div class="eje" style="left:0; top:12px; width:720px;"></div><div class="tramo" style="left:148px; top:12px; width:440px; background:#93B0A2;"></div><div class="punto p-lb-o" style="--i:4; left:134px; top:0;"></div><div class="punto p-oof-o" style="--i:5; left:574px; top:0;"></div><p class="val c-sol" style="left:4px; top:0; text-align:right;">0.41232</p><p class="val c-menta" style="left:612px; top:0;">0.4490</p></div></div>
+<div class="fila" style="gap:24px; align-items:center; margin-top:40px;"><p class="chico c-crema" style="width:186px; font-weight:700;">LightGBM</p><div class="pista" style="width:720px; height:28px;"><div class="eje" style="left:0; top:12px; width:720px;"></div><div class="tramo" style="left:318px; top:12px; width:204px; background:#93B0A2;"></div><div class="punto p-lb-o" style="--i:2; left:304px; top:0;"></div><div class="punto p-oof-o" style="--i:3; left:508px; top:0;"></div><p class="val c-sol" style="left:174px; top:0; text-align:right;">0.42647</p><p class="val c-menta" style="left:546px; top:0;">0.4435</p></div></div>
 <div class="fila" style="gap:24px; margin-top:12px;"><div style="width:186px;"></div><div class="pista" style="width:720px; height:30px;"><p class="mono tenue" style="position:absolute; left:0; top:0; width:100px;">0.40</p><p class="mono tenue" style="position:absolute; left:310px; top:0; width:100px; text-align:center;">0.43</p><p class="mono tenue" style="position:absolute; left:620px; top:0; width:100px; text-align:right;">0.46</p></div></div>
 </div>
 </div>
 <div class="espacio"></div>
-<div class="fila" style="gap:24px;">
-<div class="tarjeta-d fragment" style="flex:1; padding:28px; border:2px solid #F2B63D;"><h3>La v2 mejoró en validación y cayó en Kaggle</h3><p class="chico" style="margin-top:8px;">Las dos versiones predicen casi lo mismo: lo que cambió fue un umbral. Nos quedamos con la v1.</p></div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:32px;">
+<div class="tarjeta-d a" style="--i:4;"><h3>Mejor modelo individual en Kaggle</h3><p class="chico" style="margin-top:12px;">Y el que menos cae entre validación y test: <b class="c-sol">−0.017</b>.</p></div>
+<div class="tarjeta-d a" style="--i:5;"><h3>Acierta más las puntas que el medio</h3><p class="chico" style="margin-top:12px;">Clase 1: <b class="c-crema">42 %</b> · clase 4: <b class="c-crema">49 %</b><br>Clase 2: <b class="c-crema">34 %</b> · clase 3: <b class="c-crema">29 %</b><br>Las del medio se confunden con sus vecinas: el QWK lo castiga poco.</p></div>
+<div class="tarjeta-d a" style="--i:6;"><h3>Nunca predice la clase 0</h3><p class="chico" style="margin-top:12px;">Son el <b class="c-crema">2,7 %</b>. Mover un umbral para predecirlas se llevaría muchas de otras clases: al QWK le conviene mandarlas a la 1 (error de una clase).</p></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>09</p></div>
-<aside>Pia: LightGBM en regresión con umbrales optimizados. La v1 es la oficial: QWK OOF 0.4435 y el mejor LB individual del equipo, 0.42647. El gráfico compara validación (menta) con Kaggle (amarillo). (Clic) Una v2 con más semillas y más regularización subió el QWK OOF a 0.4490 pero bajó en Kaggle a 0.41232. Las predicciones de las dos tenían correlación 0.99: la diferencia venía del umbral entre las clases 1 y 2, y es menor que el ruido del LB. Por eso quedó la v1.</aside>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>11</p></div>
+<aside>Pia: resultados de LightGBM. QWK OOF 0.4435, RMSE 1.0441 y 0.42647 en Kaggle: el mejor modelo individual del equipo en Kaggle y el que menos cae entre validación y test (0.017). Acierta bien las puntas (42 % de la clase 1, 49 % de la 4) y menos el medio (34 % de la 2, 29 % de la 3): las del medio se confunden con sus vecinas y el QWK castiga poco ese error. Nunca predice la clase 0: son pocas, el modelo no las separa, y mover un umbral para predecirlas le cuesta más al QWK que mandarlas a la clase 1.</aside>
+</section>
+
+<section id="xgb-arbol" class="menta" lang="es" data-transition="fade">
+<p class="ceja a" style="--i:0;">03 · Boostings</p>
+<h2 class="a" style="--i:1;">XGBoost: por niveles y con penalización</h2>
+<div class="fila" style="gap:56px; margin-top:32px; align-items:flex-start;">
+<div class="col a" style="--i:2; width:560px;">
+<svg width="560" height="300" viewBox="-30 -20 680 360" aria-label="Árbol que crece por niveles" style="font-family:'Nunito Sans',Arial,sans-serif;">
+<g stroke="#5E8172" stroke-width="3" fill="none">
+<line x1="320" y1="64" x2="170" y2="130"/><line x1="320" y1="64" x2="470" y2="130"/>
+<line x1="170" y1="194" x2="95" y2="260"/><line x1="170" y1="194" x2="245" y2="260"/>
+<line x1="470" y1="194" x2="395" y2="260"/><line x1="470" y1="194" x2="545" y2="260"/>
+</g>
+<g stroke="#9CC4B6" stroke-width="2" stroke-dasharray="6 6"><line x1="-30" y1="112" x2="650" y2="112"/><line x1="-30" y1="242" x2="650" y2="242"/></g>
+<g fill="#44604F" font-size="18" font-weight="700"><text x="-28" y="38">nivel 1</text><text x="-28" y="168">nivel 2</text><text x="-28" y="298">nivel 3</text></g>
+<rect x="245" y="0" width="150" height="64" rx="14" fill="#183D2E"/><text x="320" y="40" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">Raíz</text>
+<rect x="95" y="130" width="150" height="64" rx="14" fill="#183D2E"/><text x="170" y="170" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">A</text>
+<rect x="395" y="130" width="150" height="64" rx="14" fill="#183D2E"/><text x="470" y="170" fill="#F5F0E6" font-size="24" font-weight="700" text-anchor="middle">B</text>
+<g fill="#F5F0E6" stroke="#183D2E" stroke-width="3"><rect x="45" y="260" width="100" height="56" rx="12"/><rect x="195" y="260" width="100" height="56" rx="12"/><rect x="345" y="260" width="100" height="56" rx="12"/><rect x="495" y="260" width="100" height="56" rx="12"/></g>
+<g fill="#183D2E" font-size="22" font-weight="700" text-anchor="middle"><text x="95" y="296">A1</text><text x="245" y="296">A2</text><text x="395" y="296">B1</text><text x="545" y="296">B2</text></g>
+</svg>
+<p class="chico" style="margin-top:20px;">Divide <b class="c-bosque">todos los nodos de un nivel</b> antes de bajar al siguiente: los árboles quedan parejos.</p>
+<p class="chico" style="margin-top:12px;">Se limita con la <b class="c-bosque">profundidad máxima</b>: con 7, hasta 2⁷ = <b class="c-bosque">128 hojas</b>.</p>
+</div>
+<div class="tarjeta a" style="--i:3; flex:1;">
+<p class="mono c-sol-t" style="font-weight:700;">La penalización λ (reg_lambda)</p>
+<p class="chico" style="margin-top:12px;">Sin freno, cada hoja corrige con <b class="c-bosque">el promedio de los errores</b> de sus mascotas. Con λ, ese promedio se achica, y <b class="c-bosque">más cuanto menos mascotas tiene la hoja</b>.</p>
+<p class="mono tenue" style="margin-top:24px;">Con λ = 5, cuánto de su promedio corrige cada hoja</p>
+<div class="fila" style="gap:20px; align-items:center; margin-top:16px;"><p class="chico c-bosque" style="width:250px; font-weight:700;">hoja de 10 mascotas</p><div class="pista-b" style="width:390px; height:36px;"><div class="barra b-sol cx" style="--i:1; width:260px; height:36px;"></div></div><p class="mono c-bosque">10/15 ≈ ⅔</p></div>
+<div class="fila" style="gap:20px; align-items:center; margin-top:14px;"><p class="chico c-bosque" style="width:250px; font-weight:700;">hoja de 100 mascotas</p><div class="pista-b" style="width:390px; height:36px;"><div class="barra b-bosque cx" style="--i:2; width:371px; height:36px;"></div></div><p class="mono c-bosque">100/105 ≈ todo</p></div>
+<p class="chico" style="margin-top:24px; border-top:2px solid #E2D9C6; padding-top:16px;"><b class="c-bosque">Para qué:</b> una hoja con pocas mascotas puede tener un promedio extremo por casualidad. Así el modelo le cree menos: <b class="c-bosque">evita el sobreajuste</b>.</p>
+</div>
+</div>
+<div class="espacio"></div>
+<p class="mono a" style="--i:4;">Cómo entrena · igual que LightGBM (promedio + árboles al 1 %, early stopping 200). Lo que cambia:</p>
+<div class="fila a" style="--i:5; gap:14px; margin-top:14px; flex-wrap:wrap;">
+<p class="pill pill-bosque">80 % de las mascotas</p>
+<p class="pill pill-bosque">40 % de las features</p>
+<p class="pill pill-bosque">profundidad 7</p>
+<p class="pill pill-bosque">≥ 10 mascotas por hoja</p>
+<p class="pill pill-bosque">λ = 5</p>
+<p class="pill pill-sol">3 semillas por fold</p>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>12</p></div>
+<aside>Pia: XGBoost crece los árboles por niveles: divide todos los nodos de un nivel antes de pasar al siguiente, hasta una profundidad máxima; con 7, hasta 128 hojas. Además frena cuánto corrige cada hoja con la penalización λ: el promedio de los errores se achica más cuanto menos mascotas tiene la hoja (con λ = 5, una hoja de 10 corrige 10/15, una de 100 corrige 100/105). Sirve para evitar el sobreajuste. Cómo entrena: misma lógica que LightGBM; cambia que sortea el 40 % de las features, crece por niveles hasta profundidad 7, pide al menos 10 mascotas por hoja, λ = 5, y en cada fold promedia 3 modelos con semillas distintas.</aside>
 </section>
 
 <section id="xgb" class="claro" lang="es" data-transition="fade">
 <p class="ceja a" style="--i:0;">03 · Boostings</p>
-<h2 class="a" style="--i:1;">XGBoost: ajustar hiperparámetros sí sumó</h2>
-<div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:64px; margin-top:56px;">
-<div class="col linea-c a" style="--i:2;"><p class="mono tenue">RMSE OOF · menor es mejor</p><p class="n44 tenue" style="margin-top:20px; text-decoration:line-through;">1.0482</p><p class="grande c-bosque" style="margin-top:4px; font-size:120px;">1.0442</p><p class="pill pill-sol" style="align-self:flex-start; margin-top:20px;">−0.0040</p></div>
-<div class="col linea-c a" style="--i:3;"><p class="mono tenue">QWK OOF</p><p class="n44 tenue" style="margin-top:20px; text-decoration:line-through;">0.4343</p><p class="grande c-bosque" style="margin-top:4px; font-size:120px;">0.4410</p><p class="pill pill-sol" style="align-self:flex-start; margin-top:20px;">+0.0067</p></div>
-<div class="col linea-c a" style="--i:4;"><p class="mono tenue">LB Kaggle (privado)</p><p class="n44 tenue" style="margin-top:20px; text-decoration:line-through;">0.41258</p><p class="grande c-bosque" style="margin-top:4px; font-size:120px;">0.41813</p><p class="pill pill-sol" style="align-self:flex-start; margin-top:20px;">+0.0056</p></div>
+<h2 class="a" style="--i:1;">XGBoost: ajustar parámetros sí sumó</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:64px; margin-top:28px;">
+<div class="col linea-c a" style="--i:2;"><p class="mono tenue">RMSE OOF · menor es mejor</p><div class="fila" style="gap:24px; align-items:baseline; margin-top:8px;"><p class="n44 tenue" style="text-decoration:line-through;">1.0482</p><p class="medio c-bosque">1.0442</p></div></div>
+<div class="col linea-c a" style="--i:3;"><p class="mono tenue">QWK OOF</p><div class="fila" style="gap:24px; align-items:baseline; margin-top:8px;"><p class="n44 tenue" style="text-decoration:line-through;">0.4343</p><p class="medio c-bosque">0.4410</p></div></div>
+<div class="col linea-c a" style="--i:4;"><p class="mono tenue">LB Kaggle (privado)</p><div class="fila" style="gap:24px; align-items:baseline; margin-top:8px;"><p class="n44 tenue" style="text-decoration:line-through;">0.41258</p><p class="medio c-bosque">0.41813</p></div></div>
 </div>
+<p class="chico a" style="--i:5; margin-top:28px;"><b class="c-bosque">Un cambio por vez, desde la plantilla: se queda solo si baja el RMSE OOF.</b> No el QWK: depende de los umbrales, que se recalculan en cada corrida y meten ruido.</p>
+<p class="mono tenue a" style="--i:5; margin-top:12px;">Sin cambios: learning_rate 0.01 · 5.000 árboles · early stopping 200 (usó 611–1.313) · subsample 0.8 · hist</p>
+<div class="fila a" style="--i:6; gap:12px; margin-top:30px; align-items:stretch;">
+<div class="tarjeta" style="flex:1; padding:20px 12px; display:flex; flex-direction:column; align-items:center; text-align:center;"><p class="mono tenue">plantilla</p><p class="mono tenue">punto de partida</p><p class="n44 c-bosque" style="margin-top:10px;">1.0482</p></div>
+<p class="n44 tenue" style="align-self:center;">→</p>
+<div class="tarjeta" style="flex:1; padding:20px 12px; display:flex; flex-direction:column; align-items:center; text-align:center;"><p class="mono tenue">min_child_weight</p><p class="mono tenue">1 → 10</p><p class="n44 c-bosque" style="margin-top:10px;">1.0478</p></div>
+<p class="n44 tenue" style="align-self:center;">→</p>
+<div class="tarjeta" style="flex:1; padding:20px 12px; display:flex; flex-direction:column; align-items:center; text-align:center;"><p class="mono tenue">reg_lambda</p><p class="mono tenue">1 → 5</p><p class="n44 c-bosque" style="margin-top:10px;">1.0474</p></div>
+<p class="n44 tenue" style="align-self:center;">→</p>
+<div class="tarjeta" style="flex:1; padding:20px 12px; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; border:3px solid #F2B63D;"><p class="mono tenue">colsample_bytree</p><p class="mono tenue">0.6 → 0.4</p><p class="n44 c-bosque" style="margin-top:10px;">1.0454</p><p class="pill pill-sol" style="position:absolute; top:-20px; font-size:20px; padding:6px 14px;">★ el que más rindió</p></div>
+<p class="n44 tenue" style="align-self:center;">→</p>
+<div class="tarjeta" style="flex:1; padding:20px 12px; display:flex; flex-direction:column; align-items:center; text-align:center;"><p class="mono tenue">semillas</p><p class="mono tenue">1 → 3</p><p class="n44 c-bosque" style="margin-top:10px;">1.0442</p></div>
+</div>
+<div class="fila a" style="--i:7; gap:16px; margin-top:16px; align-items:center;"><p class="pill pill-claro">max_depth 4 · 5 · 6 ✗</p><p class="chico">1.0490 · 1.0484 · 1.0486, peor que 1.0482 con 7: <b class="c-bosque">queda en 7</b></p></div>
 <div class="espacio"></div>
-<p class="mono tenue a" style="--i:5;">Búsqueda por pasos: un cambio se adopta solo si baja el RMSE OOF</p>
-<div class="fila a" style="--i:6; gap:16px; margin-top:20px; flex-wrap:wrap;">
-<p class="pill pill-bosque">min_child_weight 10 ✓</p>
-<p class="pill pill-bosque">reg_lambda 5 ✓</p>
-<p class="pill pill-bosque">colsample_bytree 0.4 ✓</p>
-<p class="pill pill-bosque">3 semillas ✓</p>
-<p class="pill pill-claro">max_depth 4–6 ✗ queda en 7</p>
+<div class="fila a" style="--i:8; gap:32px;">
+<p class="chico linea-c" style="flex:1;"><b class="c-bosque">En RMSE empata con LightGBM</b> (1.0442 vs 1.0441): la predicción continua es igual de buena.</p>
+<p class="chico linea-c" style="flex:1;"><b class="c-bosque">En QWK y Kaggle queda un poco abajo:</b> la diferencia está en cómo caen los umbrales.</p>
+<p class="chico linea-c" style="flex:1;"><b class="c-bosque">Correlación 0.975 con LightGBM,</b> pero aporta algo distinto: 19 % del peso en el ensamble.</p>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
-<aside>Pia: XGBoost. La v1 con los hiperparámetros de la plantilla era el modelo final más bajo. En el issue 1 ajustó hiperparámetros de a un grupo por vez y adoptó cada cambio solo si bajaba el RMSE OOF. Se quedaron min_child_weight 10, reg_lambda 5, colsample_bytree 0.4 y 3 semillas; bajar la profundidad no mejoró. La v2 mejora en las tres medidas.</aside>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>13</p></div>
+<aside>Pia: con los parámetros de la plantilla XGBoost quedaba abajo de LightGBM, así que lo ajustamos. Un cambio por vez, quedándonos con cada uno solo si bajaba el RMSE OOF (no el QWK, porque depende de los umbrales y mete ruido). Quedaron igual: learning rate 0.01, 5.000 árboles como techo, early stopping 200 (usó 611 a 1.313 árboles), subsample 0.8 y tree_method hist (histogramas: más rápido y categóricas nativas). max_depth: probamos 4, 5 y 6 y ninguna mejoró, queda en 7. Mejoraron: min_child_weight 10, reg_lambda 5, colsample_bytree 0.4 (el que más rindió: cada árbol ve unas 113 de 283 features) y 3 semillas promediadas. Resultado: RMSE 1.0442 (empata con LightGBM), QWK 0.4410, Kaggle 0.41813. Correlación 0.975 con LightGBM; 19 % del peso en el ensamble. Pase: Cande presenta CatBoost y la red.</aside>
 </section>
 
 <section id="catboost" class="menta" lang="es" data-transition="fade">
@@ -435,7 +564,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="fila a" style="--i:5; gap:32px; align-items:flex-start; border-top:2px solid #9DC4B5; border-bottom:2px solid #9DC4B5; padding:20px 0;"><p class="n44" style="width:48px; color:#6E4800;">3</p><div class="col" style="flex:1;"><h3>Se quedó la v1</h3><p class="chico" style="margin-top:6px;">La caída de QWK de la v2 venía de un umbral, no de peores predicciones.</p></div></div>
 </div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>11</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>14</p></div>
 <aside>Cande: CatBoost es un gradient boosting como LightGBM y XGBoost, pero codifica las 16 categóricas de forma nativa con ordered target statistics: reemplaza cada categoría por el promedio del target calculado solo con las filas anteriores en un orden al azar, así no filtra el target. Es el mejor QWK OOF de un modelo individual del equipo, aunque los cuatro están cerca. La v2 sumó la descripción como text feature y 3 semillas: el texto quedó primero en importancia, pero el RMSE quedó igual (1.0427), así que no aportaba información nueva. Se quedó la v1.</aside>
 </section>
 
@@ -459,7 +588,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="pill pill-bosque">MSE · AdamW · early stopping</p>
 <p class="pill pill-sol">preprocesamiento ajustado solo con el train de cada fold</p>
 </div>
-<div class="pie"><p>Alto de cada bloque: cantidad de neuronas</p><p>12</p></div>
+<div class="pie"><p>Alto de cada bloque: cantidad de neuronas</p><p>15</p></div>
 <aside>Cande: un perceptrón multicapa en PyTorch. Las categóricas entran por embeddings y las numéricas se transforman a distribución normal con QuantileTransformer, con un indicador por cada columna con faltantes; todo ajustado solo con el train de cada fold. Dos capas ocultas, de 256 y 128 neuronas, y una salida continua. Pérdida MSE, AdamW y early stopping. En datos tabulares suele rendir algo menos que los boostings, pero sus errores son distintos, y eso es lo que más ayuda al ensamble.</aside>
 </section>
 
@@ -501,7 +630,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="mono c-crema" style="margin-top:8px;">QWK 0.4432 · LB 0.40993</p>
 </div>
 </div>
-<div class="pie"><p>Mejor época: la que eligió el early stopping en cada fold</p><p>13</p></div>
+<div class="pie"><p>Mejor época: la que eligió el early stopping en cada fold</p><p>16</p></div>
 <aside>Cande: la v1 sobreajustaba: la mejor época caía entre la 1 y la 4, o sea que la red empeoraba casi desde el arranque. La v2 regularizó (red más chica, dropout 0.5, weight decay 1e-2, learning rate más bajo) y la red empezó a mejorar durante unas 15 épocas. La v3 promedia 8 redes por fold en vez de 3 y logra el mejor RMSE OOF, 1.0437, que es lo que usa el ensamble para elegir los pesos. Antes de correrla fijamos el criterio: pasaba a ser la oficial si bajaba el RMSE y el QWK no caía más de 0.005. Lo cumplió.</aside>
 </section>
 
@@ -518,7 +647,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="tarjeta col a" style="--i:5; flex:1;"><p class="n44 c-sol-t">2</p><h3 style="margin-top:12px;">Pesos óptimos</h3><p class="chico" style="margin-top:8px;">Promedio ponderado de las predicciones continuas, con los pesos que minimizan el RMSE OOF.</p></div>
 <div class="tarjeta col a" style="--i:6; flex:1;"><p class="n44 c-sol-t">3</p><h3 style="margin-top:12px;">Umbrales nuevos</h3><p class="chico" style="margin-top:8px;">Los cortes se calculan de nuevo sobre la combinación, sin heredar los de cada modelo.</p></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>14</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>17</p></div>
 <aside>Kevin: por qué combinar. Cuanto menos se parecen los errores de dos modelos, más suma combinarlos: la red se correlaciona 0.92 a 0.93 con los boostings, y los boostings entre sí 0.95 a 0.98. El ensamble toma la versión oficial de cada modelo final, combina sus predicciones continuas con los pesos que minimizan el RMSE OOF y vuelve a calcular los umbrales sobre la combinación.</aside>
 </section>
 
@@ -549,7 +678,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="mono tenue" style="font-size:28px;">Umbrales del ensamble · criterio <span class="c-menta">dist</span>: misma proporción de clases que en train</p>
 <div class="pista" style="width:1664px; height:104px; margin-top:12px;"><p class="mono c-sol" style="position:absolute; left:248px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">1.61</p><p class="mono c-sol" style="position:absolute; left:580px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">2.12</p><p class="mono c-sol" style="position:absolute; left:912px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">2.52</p><p class="mono c-sol" style="position:absolute; left:1244px; top:0; width:160px; text-align:center; font-size:32px; font-weight:700;">2.90</p><div class="fila" style="position:absolute; left:0px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">0</p><p class="c-menta" style="font-size:26px; line-height:1;">mismo día</p></div><div class="fila" style="position:absolute; left:332px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">1</p><p class="c-menta" style="font-size:26px; line-height:1;">1 a 7 días</p></div><div class="fila" style="position:absolute; left:664px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">2</p><p class="c-menta" style="font-size:26px; line-height:1;">8 a 30 días</p></div><div class="fila" style="position:absolute; left:996px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">3</p><p class="c-menta" style="font-size:26px; line-height:1;">31 a 90 días</p></div><div class="fila" style="position:absolute; left:1328px; top:44px; width:324px; height:60px; border-radius:12px; background:#22503C; border:1px solid #2E6049; box-sizing:border-box; align-items:center; justify-content:center; gap:14px;"><p class="c-crema" style="font-family:'Fredoka', Arial, sans-serif; font-size:34px; font-weight:600; line-height:1;">4</p><p class="c-menta" style="font-size:26px; line-height:1;">no adoptada</p></div></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>15</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>18</p></div>
 <aside>Kevin: el resultado. El ensamble final saca 0.43501 en Kaggle, la mejor submission del equipo y 0.0085 más que el mejor modelo solo, LightGBM v1. También es el mejor en validación: RMSE OOF 1.0372 y QWK OOF 0.4530. Los pesos premian la diversidad: la red v3 se lleva el 41 % aunque CatBoost tenga mejor RMSE, porque es la que menos se parece a los boostings. Si preguntan por los umbrales: se probaron tres criterios, empataron en validación, y quedó el de distribución (deja en test la misma proporción de clases que en train).</aside>
 </section>
 
@@ -559,19 +688,26 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="fila a" style="--i:2; gap:36px; align-items:center; margin-top:32px;">
 <div class="fila" style="gap:12px; align-items:center;"><div style="width:24px; height:24px; border-radius:12px; background:#183D2E;"></div><p class="mono c-bosque">QWK OOF (validación)</p></div>
 <div class="fila" style="gap:12px; align-items:center;"><div style="width:24px; height:24px; border-radius:12px; background:#B86E00;"></div><p class="mono c-bosque">LB Kaggle (test privado)</p></div>
+<div class="espacio"></div><p class="mono tenue" style="width:430px; text-align:right;">caída al pasar a Kaggle</p>
 </div>
-<div class="col" style="gap:36px; margin-top:48px;">
-<div class="fila a" style="--i:3; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">Random Forest <span class="mono tenue" style="font-weight:400;">· baseline</span></p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:189px; top:12px; width:372px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:0; left:175px; top:0;"></div><div class="punto p-oof-c" style="--i:1; left:547px; top:0;"></div><p class="val c-sol-t" style="left:45px; top:0; text-align:right;">0.39375</p><p class="val c-bosque" style="left:585px; top:0;">0.4208</p></div></div>
-<div class="fila a" style="--i:4; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">Regresión logística <span class="mono tenue" style="font-weight:400;">· baseline</span></p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:254px; top:12px; width:362px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:2; left:240px; top:0;"></div><div class="punto p-oof-c" style="--i:3; left:602px; top:0;"></div><p class="val c-sol-t" style="left:110px; top:0; text-align:right;">0.39848</p><p class="val c-bosque" style="left:640px; top:0;">0.4248</p></div></div>
-<div class="fila a" style="--i:5; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">Red neuronal v3</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:412px; top:12px; width:457px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:4; left:398px; top:0;"></div><div class="punto p-oof-c" style="--i:5; left:855px; top:0;"></div><p class="val c-sol-t" style="left:268px; top:0; text-align:right;">0.40993</p><p class="val c-bosque" style="left:893px; top:0;">0.4432</p></div></div>
-<div class="fila a" style="--i:6; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">XGBoost v2</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:524px; top:12px; width:315px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:6; left:510px; top:0;"></div><div class="punto p-oof-c" style="--i:7; left:825px; top:0;"></div><p class="val c-sol-t" style="left:380px; top:0; text-align:right;">0.41813</p><p class="val c-bosque" style="left:863px; top:0;">0.4410</p></div></div>
-<div class="fila a" style="--i:7; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">CatBoost v1</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:525px; top:12px; width:393px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:8; left:511px; top:0;"></div><div class="punto p-oof-c" style="--i:9; left:904px; top:0;"></div><p class="val c-sol-t" style="left:381px; top:0; text-align:right;">0.41816</p><p class="val c-bosque" style="left:942px; top:0;">0.4468</p></div></div>
-<div class="fila a" style="--i:8; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">LightGBM v1</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:639px; top:12px; width:234px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:10; left:625px; top:0;"></div><div class="punto p-oof-c" style="--i:11; left:859px; top:0;"></div><p class="val c-sol-t" style="left:495px; top:0; text-align:right;">0.42647</p><p class="val c-bosque" style="left:897px; top:0;">0.4435</p></div></div>
-<div class="fila fragment" style="gap:40px; align-items:center; background:#FFFCF5; border-radius:16px; padding:14px 0; margin:0 -16px; padding-left:16px;"><p class="chico c-bosque" style="width:380px; font-weight:800;">Ensamble final</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:756px; top:12px; width:248px; background:#F2B63D;"></div><div class="punto p-lb-c" style="left:742px; top:0; animation:none;"></div><div class="punto p-oof-c" style="left:990px; top:0; animation:none;"></div><p class="val c-sol-t" style="left:612px; top:0; text-align:right; font-weight:700;">0.43501</p><p class="val c-bosque" style="left:1028px; top:0; font-weight:700;">0.4530</p></div></div>
+<div class="col" style="gap:22px; margin-top:28px;">
+<div class="fila a" style="--i:3; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">Random Forest <span class="mono tenue" style="font-weight:400;">· baseline</span></p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:189px; top:12px; width:372px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:0; left:175px; top:0;"></div><div class="punto p-oof-c" style="--i:1; left:547px; top:0;"></div><p class="val c-sol-t" style="left:45px; top:0; text-align:right;">0.39375</p><p class="val c-bosque" style="left:585px; top:0;">0.4208</p><p class="val tenue" style="left:1130px; top:0; width:110px; text-align:right;">−0.027</p></div></div>
+<div class="fila a" style="--i:4; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">Regresión logística <span class="mono tenue" style="font-weight:400;">· baseline</span></p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:254px; top:12px; width:362px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:2; left:240px; top:0;"></div><div class="punto p-oof-c" style="--i:3; left:602px; top:0;"></div><p class="val c-sol-t" style="left:110px; top:0; text-align:right;">0.39848</p><p class="val c-bosque" style="left:640px; top:0;">0.4248</p><p class="val tenue" style="left:1130px; top:0; width:110px; text-align:right;">−0.026</p></div></div>
+<div class="fila a" style="--i:5; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">Red neuronal v3</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:412px; top:12px; width:457px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:4; left:398px; top:0;"></div><div class="punto p-oof-c" style="--i:5; left:855px; top:0;"></div><p class="val c-sol-t" style="left:268px; top:0; text-align:right;">0.40993</p><p class="val c-bosque" style="left:893px; top:0;">0.4432</p><p class="val tenue" style="left:1130px; top:0; width:110px; text-align:right;">−0.033</p></div></div>
+<div class="fila a" style="--i:6; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">XGBoost v2</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:524px; top:12px; width:315px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:6; left:510px; top:0;"></div><div class="punto p-oof-c" style="--i:7; left:825px; top:0;"></div><p class="val c-sol-t" style="left:380px; top:0; text-align:right;">0.41813</p><p class="val c-bosque" style="left:863px; top:0;">0.4410</p><p class="val tenue" style="left:1130px; top:0; width:110px; text-align:right;">−0.023</p></div></div>
+<div class="fila a" style="--i:7; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">CatBoost v1</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:525px; top:12px; width:393px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:8; left:511px; top:0;"></div><div class="punto p-oof-c" style="--i:9; left:904px; top:0;"></div><p class="val c-sol-t" style="left:381px; top:0; text-align:right;">0.41816</p><p class="val c-bosque" style="left:942px; top:0;">0.4468</p><p class="val tenue" style="left:1130px; top:0; width:110px; text-align:right;">−0.029</p></div></div>
+<div class="fila a" style="--i:8; gap:40px; align-items:center;"><p class="chico c-bosque" style="width:380px; font-weight:700;">LightGBM v1</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:639px; top:12px; width:234px; background:#B8AE98;"></div><div class="punto p-lb-c" style="--i:10; left:625px; top:0;"></div><div class="punto p-oof-c" style="--i:11; left:859px; top:0;"></div><p class="val c-sol-t" style="left:495px; top:0; text-align:right;">0.42647</p><p class="val c-bosque" style="left:897px; top:0;">0.4435</p><p class="val tenue" style="left:1130px; top:0; width:110px; text-align:right; font-weight:700;">−0.017</p></div></div>
+<div class="fila fragment" style="gap:40px; align-items:center; background:#FFFCF5; border-radius:16px; padding:14px 0; margin:0 -16px; padding-left:16px;"><p class="chico c-bosque" style="width:380px; font-weight:800;">Ensamble final</p><div class="pista" style="width:1240px; height:28px;"><div class="eje" style="left:0; top:12px; width:1100px;"></div><div class="tramo" style="left:756px; top:12px; width:248px; background:#F2B63D;"></div><div class="punto p-lb-c" style="left:742px; top:0; animation:none;"></div><div class="punto p-oof-c" style="left:990px; top:0; animation:none;"></div><p class="val c-sol-t" style="left:612px; top:0; text-align:right; font-weight:700;">0.43501</p><p class="val c-bosque" style="left:1028px; top:0; font-weight:700;">0.4530</p><p class="val tenue" style="left:1130px; top:0; width:110px; text-align:right; font-weight:700;">−0.018</p></div></div>
 <div class="fila" style="gap:40px;"><div style="width:380px;"></div><div class="pista" style="width:1240px; height:30px;"><p class="mono tenue" style="position:absolute; left:-50px; top:0; width:100px; text-align:center;">0.38</p><p class="mono tenue" style="position:absolute; left:225px; top:0; width:100px; text-align:center;">0.40</p><p class="mono tenue" style="position:absolute; left:500px; top:0; width:100px; text-align:center;">0.42</p><p class="mono tenue" style="position:absolute; left:775px; top:0; width:100px; text-align:center;">0.44</p><p class="mono tenue" style="position:absolute; left:1050px; top:0; width:100px; text-align:center;">0.46</p></div></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>16</p></div>
-<aside>Pia: la comparación de todos los modelos. Cada fila tiene dos puntos: el QWK de validación (verde oscuro) y el score en Kaggle (ocre). Dos lecturas: todos pierden algo al pasar de validación a Kaggle, y los modelos finales quedan en un rango chico, con LightGBM v1 como mejor en Kaggle. (Clic) El ensamble final queda arriba en las dos medidas: 0.4530 en validación y 0.43501 en Kaggle.</aside>
+<div class="espacio"></div>
+<div class="fila a" style="--i:9; gap:32px;">
+<p class="chico linea-c" style="flex:1;"><b class="c-bosque">1 · Todos caen</b> entre 0.017 y 0.033: el OOF es algo optimista y el test tiene ruido.</p>
+<p class="chico linea-c" style="flex:1;"><b class="c-bosque">2 · Rango chico:</b> los finales, entre 0.441 y 0.447 en validación, unas 2 centésimas arriba de los baselines.</p>
+<p class="chico linea-c" style="flex:1;"><b class="c-bosque">3 · El orden cambia:</b> CatBoost es el mejor en validación y LightGBM en Kaggle.</p>
+</div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>19</p></div>
+<aside>Pia: cada fila es un modelo con dos puntos: el QWK de validación (OOF, verde oscuro) y el score en Kaggle (ocre), sobre el test privado de unas 4.000 mascotas que ningún modelo vio. A la derecha, cuánto cae cada uno. Tres lecturas: 1) todos pierden al pasar a Kaggle, entre 0.017 y 0.033: parte es porque el OOF es algo optimista (slide siguiente) y el resto es ruido del test. 2) Los modelos finales quedan en un rango chico, 0.441 a 0.447, unas 2 centésimas arriba de los baselines. 3) El orden cambia según dónde se mida: CatBoost es el mejor en validación y LightGBM en Kaggle; con diferencias tan chicas depende de qué mascotas tocaron. (Clic) El ensamble final queda arriba en las dos: 0.4530 en validación y 0.43501 en Kaggle, casi una centésima más que el mejor modelo solo, y es el que menos cae junto con LightGBM.</aside>
 </section>
 
 <section id="limitaciones" class="claro" lang="es" data-transition="fade">
@@ -579,13 +715,13 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <h2 class="a" style="--i:1;">Lo que estos números no dicen</h2>
 <div class="espacio"></div>
 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:64px;">
-<div class="col linea-c a" style="--i:2;"><p class="grande c-sol-t">±0.018</p><h3 style="margin-top:24px;">El ruido del LB</h3><p class="chico" style="margin-top:8px;">El score de Kaggle es una sola medición sobre unas 4.000 mascotas. Por eso decidimos con la validación cruzada, no con el LB.</p></div>
-<div class="col linea-c a" style="--i:3;"><p class="grande c-bosque">OOF</p><h3 style="margin-top:24px;">Algo optimista</h3><p class="chico" style="margin-top:8px;">Los umbrales y el early stopping se ajustan con los mismos folds que se evalúan. Afecta a todos los modelos por igual.</p></div>
-<div class="col linea-c a" style="--i:4;"><p class="grande c-bosque">2,7 %</p><h3 style="margin-top:24px;">La clase 0</h3><p class="chico" style="margin-top:8px;">Ningún modelo distingue las adopciones del mismo día. Para el QWK cuesta poco, pero es un límite real.</p></div>
+<div class="col linea-c a" style="--i:2;"><p class="grande c-sol-t">±0.018</p><h3 style="margin-top:24px;">El ruido del LB</h3><p class="chico" style="margin-top:8px;">El score de Kaggle es una sola medición sobre unas 4.000 mascotas. Por eso decidimos con la validación cruzada, no con el LB.</p><p class="chico c-bosque" style="margin-top:16px;"><b>Cómo lo medimos:</b> bootstrap por rescatista sobre las predicciones OOF: 1.000 tests simulados del tamaño del de Kaggle.</p><p class="chico" style="margin-top:12px;">Una diferencia de menos de 2 centésimas en Kaggle no alcanza para decir que un modelo es mejor.</p></div>
+<div class="col linea-c a" style="--i:3;"><p class="grande c-bosque">OOF</p><h3 style="margin-top:24px;">Algo optimista</h3><p class="chico" style="margin-top:8px;">Los umbrales y el early stopping se ajustan con los mismos folds que se evalúan. Afecta a todos los modelos por igual.</p><p class="chico c-bosque" style="margin-top:16px;"><b>En LightGBM:</b> infla el QWK unas 4 a 5 milésimas.</p><p class="chico" style="margin-top:12px;">El valor absoluto es un poco alto, pero la comparación entre modelos sigue siendo justa.</p></div>
+<div class="col linea-c a" style="--i:4;"><p class="grande c-bosque">2,7 %</p><h3 style="margin-top:24px;">La clase 0</h3><p class="chico" style="margin-top:8px;">Adopciones del mismo día: <b class="c-bosque">2,7 %</b> de las mascotas. Ningún modelo las distingue: es un límite real.</p><p class="chico c-bosque" style="margin-top:16px;"><b>Por qué:</b> el primer umbral queda siempre debajo de 0.5, así que van a la clase 1.</p><p class="chico" style="margin-top:12px;">Confundir 0 con 1 es un error de distancia 1: al QWK le cuesta poco.</p></div>
 </div>
 <div class="espacio"></div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>17</p></div>
-<aside>Pia: limitaciones. El LB tiene un ruido de más o menos 0.018, mayor que muchas de las diferencias entre versiones. El QWK OOF es algo optimista porque umbrales y early stopping se ajustan sobre los mismos folds: se ve en el gráfico anterior, todos pierden al pasar a Kaggle. Y la clase 0 prácticamente no se predice.</aside>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>20</p></div>
+<aside>Pia: tres limitaciones. 1) El ruido del score de Kaggle, ±0.018: con un bootstrap por rescatista sobre las predicciones OOF (1.000 tests simulados del tamaño del de Kaggle, sorteando rescatistas completos con reposición) el mismo modelo varía ±0.018 solo según qué mascotas le tocan. Por eso decidimos con la validación cruzada. 2) El QWK de validación es algo optimista: umbrales y early stopping se ajustan con los mismos folds que se evalúan; en LightGBM infla unas 4 a 5 milésimas. Afecta a todos por igual, así que la comparación es justa. 3) La clase 0: 2,7 %, ningún modelo la predice porque el primer umbral queda debajo de 0.5. Cuesta poco al QWK, pero ningún modelo sirve para identificar las adopciones del mismo día. Pase: Cande cierra con las conclusiones.</aside>
 </section>
 
 <section id="conclusiones" class="oscuro" lang="es" data-transition="fade">
@@ -596,7 +732,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="fila fragment" style="gap:40px; align-items:flex-start; border-top:2px solid #2E6049; padding:28px 0;"><p class="medio c-sol" style="width:80px;">2</p><div class="col" style="flex:1;"><h3 style="font-size:44px;">El techo lo marcan las features</h3><p style="margin-top:10px;">Cuatro algoritmos muy distintos terminan entre 0.441 y 0.447 de QWK con las mismas 283 features.</p></div></div>
 <div class="fila fragment" style="gap:40px; align-items:flex-start; border-top:2px solid #2E6049; border-bottom:2px solid #2E6049; padding:28px 0;"><p class="medio c-sol" style="width:80px;">3</p><div class="col" style="flex:1;"><h3 style="font-size:44px;">Combinar es lo que más suma</h3><p style="margin-top:10px;">El ensamble supera a todos los modelos, y el que más aporta es el más distinto: la red neuronal.</p></div></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>18</p></div>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>21</p></div>
 <aside>Cande: tres conclusiones, una por clic. (Clic) Los umbrales: LightGBM y CatBoost mostraron que el corte entre las clases 1 y 2 explica gran parte de las diferencias de QWK entre versiones. (Clic) Los modelos finales quedan todos entre 0.441 y 0.447 con las mismas features: más ganancia requiere features nuevas. (Clic) El ensamble es lo que más suma, y los pesos premian la diversidad.</aside>
 </section>
 

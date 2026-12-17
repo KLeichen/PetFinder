@@ -1,27 +1,27 @@
 <section id="lgbm" class="oscuro" lang="es" data-transition="fade">
 <p class="ceja a" style="--i:0;">03 · Boostings</p>
 <h2 class="a" style="--i:1;">LightGBM: el mejor modelo solo en Kaggle</h2>
-<div class="fila" style="gap:80px; margin-top:56px; align-items:flex-start;">
+<div class="fila" style="gap:80px; margin-top:48px; align-items:flex-start;">
 <div class="col" style="width:640px;">
-<p class="mono tenue a" style="--i:2;">LB Kaggle (privado) · v1</p>
+<p class="mono tenue a" style="--i:2;">LB Kaggle (privado)</p>
 <p class="grande c-sol a" style="--i:2; margin-top:8px;">0.42647</p>
-<p class="mono c-menta a" style="--i:3; margin-top:24px;">QWK OOF 0.4435 · RMSE 1.0441</p>
-<p class="chico a" style="--i:4; margin-top:24px;">Regresión con umbrales optimizados. La v1 es la versión oficial.</p>
+<p class="mono c-menta a" style="--i:3; margin-top:24px;">QWK OOF 0.4435 · RMSE OOF 1.0441</p>
 </div>
 <div class="col a" style="--i:3; flex:1;">
 <div class="fila" style="gap:32px; align-items:center;">
 <div class="fila" style="gap:12px; align-items:center;"><div style="width:24px; height:24px; border-radius:12px; background:#CFE9E1;"></div><p class="mono c-crema">QWK OOF</p></div>
 <div class="fila" style="gap:12px; align-items:center;"><div style="width:24px; height:24px; border-radius:12px; background:#F2B63D;"></div><p class="mono c-crema">LB Kaggle</p></div>
 </div>
-<div class="fila" style="gap:24px; align-items:center; margin-top:40px;"><p class="chico c-crema" style="width:186px; font-weight:700;">v1 · oficial</p><div class="pista" style="width:720px; height:28px;"><div class="eje" style="left:0; top:12px; width:720px;"></div><div class="tramo" style="left:318px; top:12px; width:204px; background:#93B0A2;"></div><div class="punto p-lb-o" style="--i:2; left:304px; top:0;"></div><div class="punto p-oof-o" style="--i:3; left:508px; top:0;"></div><p class="val c-sol" style="left:174px; top:0; text-align:right;">0.42647</p><p class="val c-menta" style="left:546px; top:0;">0.4435</p></div></div>
-<div class="fila" style="gap:24px; align-items:center; margin-top:28px;"><p class="chico c-crema" style="width:186px; font-weight:700;">v2 · descartada</p><div class="pista" style="width:720px; height:28px;"><div class="eje" style="left:0; top:12px; width:720px;"></div><div class="tramo" style="left:148px; top:12px; width:440px; background:#93B0A2;"></div><div class="punto p-lb-o" style="--i:4; left:134px; top:0;"></div><div class="punto p-oof-o" style="--i:5; left:574px; top:0;"></div><p class="val c-sol" style="left:4px; top:0; text-align:right;">0.41232</p><p class="val c-menta" style="left:612px; top:0;">0.4490</p></div></div>
+<div class="fila" style="gap:24px; align-items:center; margin-top:40px;"><p class="chico c-crema" style="width:186px; font-weight:700;">LightGBM</p><div class="pista" style="width:720px; height:28px;"><div class="eje" style="left:0; top:12px; width:720px;"></div><div class="tramo" style="left:318px; top:12px; width:204px; background:#93B0A2;"></div><div class="punto p-lb-o" style="--i:2; left:304px; top:0;"></div><div class="punto p-oof-o" style="--i:3; left:508px; top:0;"></div><p class="val c-sol" style="left:174px; top:0; text-align:right;">0.42647</p><p class="val c-menta" style="left:546px; top:0;">0.4435</p></div></div>
 <div class="fila" style="gap:24px; margin-top:12px;"><div style="width:186px;"></div><div class="pista" style="width:720px; height:30px;"><p class="mono tenue" style="position:absolute; left:0; top:0; width:100px;">0.40</p><p class="mono tenue" style="position:absolute; left:310px; top:0; width:100px; text-align:center;">0.43</p><p class="mono tenue" style="position:absolute; left:620px; top:0; width:100px; text-align:right;">0.46</p></div></div>
 </div>
 </div>
 <div class="espacio"></div>
-<div class="fila" style="gap:24px;">
-<div class="tarjeta-d fragment" style="flex:1; padding:28px; border:2px solid #F2B63D;"><h3>La v2 mejoró en validación y cayó en Kaggle</h3><p class="chico" style="margin-top:8px;">Las dos versiones predicen casi lo mismo: lo que cambió fue un umbral. Nos quedamos con la v1.</p></div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; column-gap:32px;">
+<div class="tarjeta-d a" style="--i:4;"><h3>Mejor modelo individual en Kaggle</h3><p class="chico" style="margin-top:12px;">Y el que menos cae entre validación y test: <b class="c-sol">−0.017</b>.</p></div>
+<div class="tarjeta-d a" style="--i:5;"><h3>Acierta más las puntas que el medio</h3><p class="chico" style="margin-top:12px;">Clase 1: <b class="c-crema">42 %</b> · clase 4: <b class="c-crema">49 %</b><br>Clase 2: <b class="c-crema">34 %</b> · clase 3: <b class="c-crema">29 %</b><br>Las del medio se confunden con sus vecinas: el QWK lo castiga poco.</p></div>
+<div class="tarjeta-d a" style="--i:6;"><h3>Nunca predice la clase 0</h3><p class="chico" style="margin-top:12px;">Son el <b class="c-crema">2,7 %</b>. Mover un umbral para predecirlas se llevaría muchas de otras clases: al QWK le conviene mandarlas a la 1 (error de una clase).</p></div>
 </div>
-<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>09</p></div>
-<aside>Pia: LightGBM en regresión con umbrales optimizados. La v1 es la oficial: QWK OOF 0.4435 y el mejor LB individual del equipo, 0.42647. El gráfico compara validación (menta) con Kaggle (amarillo). (Clic) Una v2 con más semillas y más regularización subió el QWK OOF a 0.4490 pero bajó en Kaggle a 0.41232. Las predicciones de las dos tenían correlación 0.99: la diferencia venía del umbral entre las clases 1 y 2, y es menor que el ruido del LB. Por eso quedó la v1.</aside>
+<div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>11</p></div>
+<aside>Pia: resultados de LightGBM. QWK OOF 0.4435, RMSE 1.0441 y 0.42647 en Kaggle: el mejor modelo individual del equipo en Kaggle y el que menos cae entre validación y test (0.017). Acierta bien las puntas (42 % de la clase 1, 49 % de la 4) y menos el medio (34 % de la 2, 29 % de la 3): las del medio se confunden con sus vecinas y el QWK castiga poco ese error. Nunca predice la clase 0: son pocas, el modelo no las separa, y mover un umbral para predecirlas le cuesta más al QWK que mandarlas a la clase 1.</aside>
 </section>

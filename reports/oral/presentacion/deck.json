@@ -22,7 +22,10 @@
     "logreg",
     "prepro",
     "rf",
+    "gb",
+    "lgbm-arbol",
     "lgbm",
+    "xgb-arbol",
     "xgb",
     "catboost",
     "red",
@@ -45,7 +48,7 @@
     },
     "s3": {
       "description": "Pia: LightGBM y XGBoost",
-      "start": "lgbm"
+      "start": "gb"
     },
     "s4": {
       "description": "Cande: CatBoost y red neuronal",
