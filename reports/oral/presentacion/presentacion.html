@@ -343,6 +343,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>07</p></div>
 <aside>Kevin: el preprocesamiento son dos notebooks encadenados. El 00 arma las 171 features base (tabulares, agregados por rescatista y raza, texto, sentiment, metadata de Google Vision) y los folds. El 01 parte de esa salida y suma 112: calidad de imagen, embeddings de la foto (EfficientNet-B0) y de la descripción (transformer multilingüe), publicaciones casi duplicadas y features relativas. En total 283 features que usan todos. La primera versión del 00 la armó Cande.</aside>
 </section>
+
 <section id="features-top" class="menta" lang="es" data-transition="fade">
 <p class="ceja a" style="--i:0;">02 · Los datos</p>
 <h2 class="a" style="--i:1;">Las features que más pesan</h2>
@@ -390,7 +391,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <section id="gb" class="oscuro" lang="es" data-transition="fade">
 <p class="ceja a" style="--i:0;">03 · Boostings</p>
 <h2 class="a" style="--i:1;">Gradient boosting: árboles en cadena</h2>
-<p class="mono tenue a" style="--i:2; margin-top:12px;">LightGBM y XGBoost · misma base que el resto: mismas features, mismos folds, regresión con umbrales</p>
+<p class="mono tenue a" style="--i:2; margin-top:12px;">LightGBM, XGBoost y CatBoost · misma base que el resto: mismas features, mismos folds, regresión con umbrales</p>
 <div class="fila" style="gap:48px; margin-top:32px; align-items:stretch;">
 <div class="tarjeta-d a" style="--i:2; width:500px; display:flex; flex-direction:column;">
 <p class="mono c-sol">La pieza básica: el árbol</p>
@@ -398,7 +399,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="chico" style="margin-top:12px;">Prueba cortes en cada variable y se queda con el que <b class="c-crema">más reduce el error</b>.</p>
 <p class="chico" style="margin-top:12px;">Cada hoja devuelve un número: <b class="c-crema">el promedio</b> de las mascotas que cayeron ahí.</p>
 <div class="espacio"></div>
-<p class="chico c-crema" style="border-top:2px solid #2E6049; padding-top:16px;">Lo que cambia entre los dos modelos: <b class="c-sol">cómo crece cada árbol</b> y <b class="c-sol">los parámetros</b>.</p>
+<p class="chico c-crema" style="border-top:2px solid #2E6049; padding-top:16px;">Lo que cambia entre los tres modelos: <b class="c-sol">cómo crece cada árbol</b> y <b class="c-sol">los parámetros</b>.</p>
 </div>
 <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; column-gap:40px; row-gap:20px;">
 <div class="fila a" style="--i:3; gap:20px; align-items:flex-start;"><p class="n44 c-sol" style="width:40px;">1</p><div class="col"><h3>Arranca con el promedio</h3><p class="chico">AdoptionSpeed ≈ 2,5, igual para todas</p></div></div>
@@ -414,7 +415,7 @@ h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
 <p class="mono c-crema" style="font-size:30px;">predicción = promedio + <span class="c-sol">learning rate</span> · (árbol₁ + árbol₂ + … + árbolₙ)</p>
 </div>
 <div class="pie"><p>PetFinder.my · Predicción de adopción</p><p>10</p></div>
-<aside>Pia: qué es el gradient boosting. En vez de un árbol grande, muchos árboles chicos en cadena, cada uno corrigiendo lo que los anteriores predicen mal; la predicción final es la suma. El árbol: divide con preguntas, elige el corte que más baja el error, cada hoja devuelve el promedio. Los 6 pasos: promedio (≈2,5), residuo, árbol sobre los residuos, se suma achicado por el learning rate, se repite, y early stopping. Lo que cambia entre LightGBM y XGBoost: cómo crece cada árbol y los parámetros.</aside>
+<aside>Pia: qué es el gradient boosting. En vez de un árbol grande, muchos árboles chicos en cadena, cada uno corrigiendo lo que los anteriores predicen mal; la predicción final es la suma. El árbol: divide con preguntas, elige el corte que más baja el error, cada hoja devuelve el promedio. Los 6 pasos: promedio (≈2,5), residuo, árbol sobre los residuos, se suma achicado por el learning rate, se repite, y early stopping. Lo que cambia entre LightGBM, XGBoost y CatBoost: cómo crece cada árbol y los parámetros.</aside>
 </section>
 
 <section id="lgbm-arbol" class="claro" lang="es" data-transition="fade">
