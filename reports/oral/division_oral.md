@@ -47,7 +47,7 @@ Sobre 20 minutos: **5 minutos por persona**. Si el oral dura otra cosa, se manti
 | 20 | Todos los modelos: validación contra Kaggle | Pia | 2' |
 | 21 | Lo que estos números no dicen (limitaciones) | Pia | |
 | 22 | Qué nos llevamos (conclusiones) | Cande | 1' |
-| 23 | ¿Preguntas? | Todos | |
+| 23 | ¡Gracias! (y preguntas) | Todos | |
 
 **Clics:** las slides 5 (aparecen los umbrales), 20 (aparece el ensamble) y 22 (una conclusión por clic) tienen pasos que se muestran con un clic. Está anotado en las notas de cada slide.
 
